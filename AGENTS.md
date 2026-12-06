@@ -9,8 +9,8 @@
 - 100% Native Kotlin (JVM 17), Android Gradle Plugin (Kotlin DSL `.gradle.kts` — AGP `8.9.1` with Gradle `8.14`, or AGP `8.7.3` with Gradle `8.11.1`, cleanly on JDK 17+ target).
 - AndroidX AppCompat + XML Layouts + ViewBinding + Material Components + `RecyclerView` (`DiffUtil`). **NEVER use Flutter, React Native, or TypeScript.**
 - `minSdk = 24`, `compileSdk = 35`, `targetSdk = 35`.
-- Binary size target: release APK under 5.5 MB via R8 full-mode shrinking + resource shrinking. Zero ads, zero Firebase/FCM, zero third-party telemetry.
-- Core libraries only: AndroidX Core KTX, AppCompat, Material, ConstraintLayout, RecyclerView, Room (KSP), WorkManager, Security-Crypto (`EncryptedSharedPreferences`), Biometric, Kotlin Coroutines, `OkHttp 4.x`, `kotlinx.serialization-json`, `com.skydoves:colorpickerview`, `io.noties.markwon:core`, `com.github.yalantis:ucrop`, `org.luaj:luaj-jse`, JUnit + Robolectric.
+- Binary size target: release APK under 8.0 MB via R8 full-mode shrinking + resource shrinking. Zero ads, zero Firebase/FCM, zero third-party telemetry.
+- Core libraries only: AndroidX Core KTX, AppCompat, Material, ConstraintLayout, RecyclerView, DynamicAnimation (`1.1.0`), Room (KSP), WorkManager, Security-Crypto (`EncryptedSharedPreferences`), Biometric, Kotlin Coroutines, `OkHttp 4.x`, `kotlinx.serialization-json`, `com.skydoves:colorpickerview`, `io.noties.markwon:core`, `com.github.yalantis:ucrop`, `org.luaj:luaj-jse`, `com.airbnb.android:lottie:6.7.1`, `nl.dionsegijn:konfetti-xml:2.0.5`, JUnit + Robolectric.
 
 ## 3. Mandatory Android & AGP Guardrails (NEVER VIOLATE)
 1. Enable `buildFeatures { viewBinding = true; buildConfig = true }` and `testOptions { unitTests.isIncludeAndroidResources = true }` in `app/build.gradle.kts`.

@@ -525,63 +525,136 @@ class NotesCommand : CommandHandler {
 }
 
 @Serializable
-private data class DummyQuoteResponse(
-    val id: Int = 0,
-    val quote: String = "",
-    val author: String = "",
+private data class ZenQuoteEntry(
+    val q: String = "",
+    val a: String = "",
 )
 
 class QuoteService(
     private val client: OkHttpClient = HttpClientProvider.utilityClient,
     private val rateLimiter: TokenBucketRateLimiter = TokenBucketRateLimiter(10),
-    private val endpointUrl: String = "https://dummyjson.com/quotes/random",
+    private val apiCacheDao: ApiCacheDao? = null,
+    private val batchEndpointUrl: String = DEFAULT_BATCH_URL,
+    private val randomEndpointUrl: String = DEFAULT_RANDOM_URL,
+    private val clockMs: () -> Long = { System.currentTimeMillis() },
     private val randomPicker: (Int) -> Int = { size -> Random.nextInt(size) },
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+    private val poolLock = Any()
+    private val unseenPool = ArrayList<Pair<String, String>>()
+    private var cachedBatchRaw: String? = null
+    private var inMemoryExpiresAtMs: Long = 0L
 
     data class QuoteResult(
         val quote: String,
         val author: String,
         val fromOfflineFallback: Boolean,
+        val source: String = if (fromOfflineFallback) "offline" else "zenquotes.io",
     )
 
-    suspend fun getRandomQuote(): QuoteResult {
-        if (!rateLimiter.tryAcquire()) {
-            return pickOfflineQuote()
-        }
-        return withContext(Dispatchers.IO) {
-            try {
-                val request = Request.Builder()
-                    .url(endpointUrl)
-                    .get()
-                    .build()
-                HttpClientProvider.executeGetWithBackoff(client, request).use { resp ->
-                    if (!resp.isSuccessful) return@withContext pickOfflineQuote()
-                    val body = resp.body?.string().orEmpty()
-                    val parsed = json.decodeFromString<DummyQuoteResponse>(body)
-                    val cleanQuote = parsed.quote.trim()
-                    if (cleanQuote.isEmpty()) {
-                        pickOfflineQuote()
-                    } else {
-                        QuoteResult(
-                            quote = cleanQuote,
-                            author = parsed.author.trim().ifEmpty { "Unknown" },
-                            fromOfflineFallback = false,
-                        )
-                    }
-                }
-            } catch (_: Exception) {
-                pickOfflineQuote()
+    suspend fun getRandomQuote(): QuoteResult = withContext(Dispatchers.IO) {
+        val now = clockMs()
+
+        // 1. Reuse in-memory unseen pool if still within TTL and non-empty.
+        synchronized(poolLock) {
+            if (unseenPool.isNotEmpty() && now < inMemoryExpiresAtMs) {
+                val chosen = popNextLocked()
+                return@withContext QuoteResult(chosen.first, chosen.second, fromOfflineFallback = false, source = "zenquotes.io")
             }
         }
+
+        // 2. Check 6-hour Room api_cache for the cached ZenQuotes 50-quote batch.
+        val dbCached = apiCacheDao?.getFresh(CACHE_KEY_BATCH, now)
+        if (dbCached != null) {
+            val parsedBatch = parseZenQuotesArray(dbCached.payloadJson)
+            if (parsedBatch.isNotEmpty()) {
+                synchronized(poolLock) {
+                    if (cachedBatchRaw != dbCached.payloadJson || unseenPool.isEmpty()) {
+                        unseenPool.clear()
+                        unseenPool.addAll(parsedBatch)
+                        cachedBatchRaw = dbCached.payloadJson
+                    }
+                    inMemoryExpiresAtMs = dbCached.expiresAt
+                    val chosen = popNextLocked()
+                    return@withContext QuoteResult(chosen.first, chosen.second, fromOfflineFallback = false, source = "zenquotes.io")
+                }
+            }
+        }
+
+        if (!rateLimiter.tryAcquire()) {
+            return@withContext pickOfflineQuote()
+        }
+
+        // 3. Fetch fresh batch of 50 quotes from ZenQuotes.io.
+        val batchBody = fetchJsonString(batchEndpointUrl)
+        val freshBatch = batchBody?.let(::parseZenQuotesArray).orEmpty()
+        if (freshBatch.isNotEmpty() && batchBody != null) {
+            apiCacheDao?.put(
+                ApiCacheEntity(
+                    cacheKey = CACHE_KEY_BATCH,
+                    payloadJson = batchBody,
+                    fetchedAt = now,
+                    expiresAt = now + SIX_HOURS_MS,
+                ),
+            )
+            synchronized(poolLock) {
+                unseenPool.clear()
+                unseenPool.addAll(freshBatch)
+                cachedBatchRaw = batchBody
+                inMemoryExpiresAtMs = now + SIX_HOURS_MS
+                val chosen = popNextLocked()
+                return@withContext QuoteResult(chosen.first, chosen.second, fromOfflineFallback = false, source = "zenquotes.io")
+            }
+        }
+
+        // 4. Secondary fallback to ZenQuotes /api/random endpoint.
+        val singleBody = fetchJsonString(randomEndpointUrl)
+        val singleQuote = singleBody?.let(::parseZenQuotesArray)?.firstOrNull()
+        if (singleQuote != null) {
+            return@withContext QuoteResult(singleQuote.first, singleQuote.second, fromOfflineFallback = false, source = "zenquotes.io")
+        }
+
+        // 5. Curated offline fallback pool.
+        pickOfflineQuote()
+    }
+
+    private fun popNextLocked(): Pair<String, String> {
+        val idx = randomPicker(unseenPool.size).coerceIn(0, unseenPool.lastIndex)
+        return unseenPool.removeAt(idx)
+    }
+
+    private suspend fun fetchJsonString(url: String): String? {
+        return try {
+            val request = Request.Builder().url(url).get().build()
+            HttpClientProvider.executeGetWithBackoff(client, request).use { resp ->
+                if (!resp.isSuccessful) null else resp.body?.string()
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun parseZenQuotesArray(bodyJson: String): List<Pair<String, String>> {
+        return runCatching {
+            json.decodeFromString<List<ZenQuoteEntry>>(bodyJson)
+                .mapNotNull { entry ->
+                    val q = entry.q.trim()
+                    if (q.isEmpty()) null else q to entry.a.trim().ifEmpty { "Unknown" }
+                }
+        }.getOrDefault(emptyList())
     }
 
     private fun pickOfflineQuote(): QuoteResult {
         val chosen = OFFLINE_QUOTES[randomPicker(OFFLINE_QUOTES.size).coerceIn(0, OFFLINE_QUOTES.lastIndex)]
-        return QuoteResult(chosen.first, chosen.second, fromOfflineFallback = true)
+        return QuoteResult(chosen.first, chosen.second, fromOfflineFallback = true, source = "offline")
     }
 
     companion object {
+        const val DEFAULT_BATCH_URL = "https://zenquotes.io/api/quotes"
+        const val DEFAULT_RANDOM_URL = "https://zenquotes.io/api/random"
+        const val CACHE_KEY_BATCH = "zenquotes:batch"
+        const val SIX_HOURS_MS = 6L * 3600L * 1000L
+
         val OFFLINE_QUOTES = listOf(
             "Simplicity is prerequisite for reliability." to "Edsger W. Dijkstra",
             "Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away." to "Antoine de Saint-Exupéry",
@@ -612,14 +685,14 @@ class QuoteCommand(
 ) : CommandHandler {
     override val name = "quote"
     override val category = "Knowledge"
-    override val summary = "Fetch an inspiring quote (DummyJSON + 20-quote offline fallback)"
+    override val summary = "Fetch an inspiring quote (ZenQuotes.io 6h cache + offline fallback)"
     override val usage = "quote"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         val res = quoteService.getRandomQuote()
-        val attribution = if (res.fromOfflineFallback) "— ${res.author} [offline]" else "— ${res.author}"
+        val attribution = "  \u2014 ${res.author}  (${res.source})"
         return CommandOutcome.ok(
-            CommandOutputLine("\"${res.quote}\"", ConsoleOutputMode.STDOUT, isItalic = true),
+            CommandOutputLine("\u201C${res.quote}\u201D", ConsoleOutputMode.STDOUT, isItalic = true),
             CommandOutputLine(attribution, ConsoleOutputMode.SUCCESS),
         )
     }

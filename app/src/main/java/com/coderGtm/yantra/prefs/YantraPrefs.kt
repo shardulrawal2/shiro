@@ -86,22 +86,6 @@ class YantraPrefs(context: Context) {
         get() = prefs.getString(KEY_NEWS_WEBSITE, DEFAULT_NEWS_WEBSITE) ?: DEFAULT_NEWS_WEBSITE
         set(value) = prefs.edit().putString(KEY_NEWS_WEBSITE, value).apply()
 
-    var termuxCmdPath: String
-        get() = prefs.getString(KEY_TERMUX_CMD_PATH, DEFAULT_TERMUX_CMD_PATH) ?: DEFAULT_TERMUX_CMD_PATH
-        set(value) = prefs.edit().putString(KEY_TERMUX_CMD_PATH, value).apply()
-
-    var termuxCmdWorkDir: String
-        get() = prefs.getString(KEY_TERMUX_CMD_WORK_DIR, DEFAULT_TERMUX_CMD_WORK_DIR) ?: DEFAULT_TERMUX_CMD_WORK_DIR
-        set(value) = prefs.edit().putString(KEY_TERMUX_CMD_WORK_DIR, value).apply()
-
-    var termuxCmdBackground: Boolean
-        get() = prefs.getBoolean(KEY_TERMUX_CMD_BACKGROUND, DEFAULT_TERMUX_CMD_BACKGROUND)
-        set(value) = prefs.edit().putBoolean(KEY_TERMUX_CMD_BACKGROUND, value).apply()
-
-    var termuxCmdSessionAction: Int
-        get() = prefs.getInt(KEY_TERMUX_CMD_SESSION_ACTION, DEFAULT_TERMUX_CMD_SESSION_ACTION)
-        set(value) = prefs.edit().putInt(KEY_TERMUX_CMD_SESSION_ACTION, value.coerceIn(0, 3)).apply()
-
     var appLockPswd: String
         get() = prefs.getString(KEY_APP_LOCK_PSWD, DEFAULT_APP_LOCK_PSWD) ?: DEFAULT_APP_LOCK_PSWD
         set(value) = prefs.edit().putString(KEY_APP_LOCK_PSWD, value).apply()
@@ -149,6 +133,69 @@ class YantraPrefs(context: Context) {
     var snakeHighScore: Int
         get() = prefs.getInt(KEY_SNAKE_HIGH_SCORE, DEFAULT_SNAKE_HIGH_SCORE)
         set(value) = prefs.edit().putInt(KEY_SNAKE_HIGH_SCORE, value.coerceAtLeast(0)).apply()
+
+    var game2048BestScore: Int
+        get() = prefs.getInt(KEY_GAME_2048_BEST_SCORE, 0)
+        set(value) = prefs.edit().putInt(KEY_GAME_2048_BEST_SCORE, value.coerceAtLeast(0)).apply()
+
+    var wordlePlayed: Int
+        get() = prefs.getInt(KEY_WORDLE_PLAYED, 0)
+        set(value) = prefs.edit().putInt(KEY_WORDLE_PLAYED, value.coerceAtLeast(0)).apply()
+
+    var wordleWins: Int
+        get() = prefs.getInt(KEY_WORDLE_WINS, 0)
+        set(value) = prefs.edit().putInt(KEY_WORDLE_WINS, value.coerceAtLeast(0)).apply()
+
+    var wordleStreak: Int
+        get() = prefs.getInt(KEY_WORDLE_STREAK, 0)
+        set(value) = prefs.edit().putInt(KEY_WORDLE_STREAK, value.coerceAtLeast(0)).apply()
+
+    var wordleBestStreak: Int
+        get() = prefs.getInt(KEY_WORDLE_BEST_STREAK, 0)
+        set(value) = prefs.edit().putInt(KEY_WORDLE_BEST_STREAK, value.coerceAtLeast(0)).apply()
+
+    var tttWins: Int
+        get() = prefs.getInt(KEY_TTT_WINS, 0)
+        set(value) = prefs.edit().putInt(KEY_TTT_WINS, value.coerceAtLeast(0)).apply()
+
+    var tttDraws: Int
+        get() = prefs.getInt(KEY_TTT_DRAWS, 0)
+        set(value) = prefs.edit().putInt(KEY_TTT_DRAWS, value.coerceAtLeast(0)).apply()
+
+    var tttLosses: Int
+        get() = prefs.getInt(KEY_TTT_LOSSES, 0)
+        set(value) = prefs.edit().putInt(KEY_TTT_LOSSES, value.coerceAtLeast(0)).apply()
+
+    var arcadeMuted: Boolean
+        get() = prefs.getBoolean(KEY_ARCADE_MUTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_ARCADE_MUTED, value).apply()
+
+    var matrixMuted: Boolean
+        get() = prefs.getBoolean(KEY_MATRIX_MUTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_MATRIX_MUTED, value).apply()
+
+    var zenSoundMode: Int
+        get() = prefs.getInt(KEY_ZEN_SOUND_MODE, 0)
+        set(value) = prefs.edit().putInt(KEY_ZEN_SOUND_MODE, value.coerceIn(0, 3)).apply()
+
+    var zenSoundVolume: Int
+        get() = prefs.getInt(KEY_ZEN_SOUND_VOLUME, 45)
+        set(value) = prefs.edit().putInt(KEY_ZEN_SOUND_VOLUME, value.coerceIn(0, 100)).apply()
+
+    var zenTotalMinutes: Int
+        get() = prefs.getInt(KEY_ZEN_TOTAL_MINUTES, 0)
+        set(value) = prefs.edit().putInt(KEY_ZEN_TOTAL_MINUTES, value.coerceAtLeast(0)).apply()
+
+    var zenSessionsCompleted: Int
+        get() = prefs.getInt(KEY_ZEN_SESSIONS_COMPLETED, 0)
+        set(value) = prefs.edit().putInt(KEY_ZEN_SESSIONS_COMPLETED, value.coerceAtLeast(0)).apply()
+
+    fun recordZenSession(minutesCompleted: Int) {
+        if (minutesCompleted > 0) {
+            zenTotalMinutes += minutesCompleted
+        }
+        zenSessionsCompleted += 1
+    }
 
     fun incrementShiroPetCount(): Int {
         val next = shiroPetCount + 1
@@ -230,10 +277,6 @@ class YantraPrefs(context: Context) {
         const val KEY_SWIPE_LEFT_CMD = "swipeLeftCmd"
         const val KEY_SWIPE_RIGHT_CMD = "swipeRightCmd"
         const val KEY_NEWS_WEBSITE = "newsWebsite"
-        const val KEY_TERMUX_CMD_PATH = "termuxCmdPath"
-        const val KEY_TERMUX_CMD_WORK_DIR = "termuxCmdWorkDir"
-        const val KEY_TERMUX_CMD_BACKGROUND = "termuxCmdBackground"
-        const val KEY_TERMUX_CMD_SESSION_ACTION = "termuxCmdSessionAction"
         const val KEY_APP_LOCK_PSWD = "appLockPswd"
         const val KEY_LOCALE = "locale"
         const val KEY_DISABLE_BLINKING_CURSOR = "disableBlinkingCursor"
@@ -246,6 +289,20 @@ class YantraPrefs(context: Context) {
         const val KEY_AUTO_SCROLL_ON_OUTPUT = "autoScrollOnOutput"
         const val KEY_SHIRO_PET_COUNT = "shiroPetCount"
         const val KEY_SNAKE_HIGH_SCORE = "snakeHighScore"
+        const val KEY_GAME_2048_BEST_SCORE = "game2048BestScore"
+        const val KEY_WORDLE_PLAYED = "wordlePlayed"
+        const val KEY_WORDLE_WINS = "wordleWins"
+        const val KEY_WORDLE_STREAK = "wordleStreak"
+        const val KEY_WORDLE_BEST_STREAK = "wordleBestStreak"
+        const val KEY_TTT_WINS = "tttWins"
+        const val KEY_TTT_DRAWS = "tttDraws"
+        const val KEY_TTT_LOSSES = "tttLosses"
+        const val KEY_ARCADE_MUTED = "arcadeMuted"
+        const val KEY_MATRIX_MUTED = "matrixMuted"
+        const val KEY_ZEN_SOUND_MODE = "zenSoundMode"
+        const val KEY_ZEN_SOUND_VOLUME = "zenSoundVolume"
+        const val KEY_ZEN_TOTAL_MINUTES = "zenTotalMinutes"
+        const val KEY_ZEN_SESSIONS_COMPLETED = "zenSessionsCompleted"
         private const val KEY_CUSTOM_THEME_SLOTS = "customThemeSlotsJson"
 
         const val DEFAULT_THEME = 0
@@ -266,10 +323,6 @@ class YantraPrefs(context: Context) {
         const val DEFAULT_SWIPE_LEFT_CMD = ""
         const val DEFAULT_SWIPE_RIGHT_CMD = ""
         const val DEFAULT_NEWS_WEBSITE = "https://news.google.com/"
-        const val DEFAULT_TERMUX_CMD_PATH = "/data/data/com.termux/files/usr/bin/"
-        const val DEFAULT_TERMUX_CMD_WORK_DIR = "/data/data/com.termux/files/home/"
-        const val DEFAULT_TERMUX_CMD_BACKGROUND = false
-        const val DEFAULT_TERMUX_CMD_SESSION_ACTION = 0
         const val DEFAULT_APP_LOCK_PSWD = ""
         const val DEFAULT_LOCALE = "system"
         const val DEFAULT_DISABLE_BLINKING_CURSOR = false

@@ -8,7 +8,6 @@ import com.coderGtm.yantra.apps.AppBlock
 import com.coderGtm.yantra.apps.AppRepository
 import com.coderGtm.yantra.apps.PackageIndexManager
 import com.coderGtm.yantra.commands.pro.ProCommands
-import com.coderGtm.yantra.commands.pro.TermuxCommand
 import com.coderGtm.yantra.data.db.UserScriptEntity
 import com.coderGtm.yantra.data.db.YantraDatabase
 import com.coderGtm.yantra.data.repository.HistoryRepository
@@ -123,13 +122,11 @@ class ProCommandsTest {
     }
 
     @Test
-    fun `termux intent targets com_termux RunCommandService with required extras`() {
-        val intent = TermuxCommand.buildTermuxIntent("htop", arrayOf("-d", "10"), prefs)
-        assertEquals(TermuxCommand.ACTION_RUN_COMMAND, intent.action)
-        assertEquals(TermuxCommand.TERMUX_PACKAGE, intent.component?.packageName)
-        assertEquals(TermuxCommand.TERMUX_SERVICE, intent.component?.className)
-        assertEquals("/data/data/com.termux/files/usr/bin/htop", intent.getStringExtra(TermuxCommand.EXTRA_COMMAND_PATH))
-        assertEquals(prefs.termuxCmdWorkDir, intent.getStringExtra(TermuxCommand.EXTRA_WORKDIR))
+    fun `termux command is completely removed from ProCommands`() = runBlocking {
+        assertFalse(dispatcher.registeredCommandNames().contains("termux"))
+        val res = dispatcher.dispatch("termux ls", ctx())!!
+        assertEquals(1, res.exitCode)
+        assertTrue(res.lines.first().text.contains("Unknown command"))
     }
 
     @Test

@@ -32,9 +32,13 @@
 # Preserve AccessibilityService entry point
 -keep class com.coderGtm.yantra.service.ShiroAccessibilityService { *; }
 
-# Markwon & Security Crypto
+# Markwon, Security Crypto, Lottie, Konfetti
 -dontwarn io.noties.markwon.**
 -dontwarn com.google.crypto.tink.**
+-keep class com.airbnb.lottie.** { *; }
+-dontwarn com.airbnb.lottie.**
+-keep class nl.dionsegijn.konfetti.** { *; }
+-dontwarn nl.dionsegijn.konfetti.**
 
 # Strip verbose debug logging in release builds for binary size & security
 -assumenosideeffects class android.util.Log {

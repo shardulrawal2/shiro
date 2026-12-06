@@ -1,10 +1,5 @@
 package com.coderGtm.yantra.commands.pro
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 import com.coderGtm.yantra.ai.AiClient
 import com.coderGtm.yantra.commands.CommandContext
 import com.coderGtm.yantra.commands.CommandHandler
@@ -14,7 +9,6 @@ import com.coderGtm.yantra.commands.ParsedCommandAST
 import com.coderGtm.yantra.data.db.UserScriptEntity
 import com.coderGtm.yantra.lua.InitRunner
 import com.coderGtm.yantra.lua.SandboxedLuaRunner
-import com.coderGtm.yantra.prefs.YantraPrefs
 import com.coderGtm.yantra.terminal.ConsoleOutputMode
 import com.coderGtm.yantra.ui.gupt.GuptActivity
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +22,6 @@ object ProCommands {
     ): List<CommandHandler> = listOf(
         AiCommand(aiClient),
         GuptCommand(),
-        TermuxCommand(),
         InitCommand(initRunner),
         ScriptsCommand(),
         RunScriptCommand(),
@@ -87,89 +80,6 @@ class GuptCommand : CommandHandler {
             ctx.host.openGuptBrowser(resolved)
         }
         return CommandOutcome.success("Launching G.U.P.T. private session: $resolved")
-    }
-}
-
-class TermuxCommand : CommandHandler {
-    override val name = "termux"
-    override val category = "Power"
-    override val summary = "Execute a command in Termux via RUN_COMMAND IPC"
-    override val usage = "termux <executable> [args...]"
-
-    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        val executable = ast.positionalArgs.firstOrNull()?.trim().orEmpty()
-        if (executable.isEmpty()) {
-            return CommandOutcome.error("Usage: $usage")
-        }
-        if (!isTermuxInstalled(ctx.context)) {
-            return CommandOutcome.error(
-                "Termux (com.termux) is not installed. Install Termux and set allow-external-apps=true in ~/.termux/termux.properties.",
-            )
-        }
-
-        val hasPerm = ContextCompat.checkSelfPermission(
-            ctx.context,
-            PERMISSION_RUN_COMMAND,
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!hasPerm) {
-            return CommandOutcome.warning(
-                "Termux RUN_COMMAND permission not granted. Enable it in Settings > Permissions (or Android App Info).",
-            )
-        }
-
-        val args = ast.positionalArgs.drop(1).toTypedArray()
-        val intent = buildTermuxIntent(executable, args, ctx.prefs)
-        return try {
-            ctx.context.startService(intent)
-            CommandOutcome.success(
-                "Dispatched to Termux: ${intent.getStringExtra(EXTRA_COMMAND_PATH)} ${args.joinToString(" ")}".trim(),
-            )
-        } catch (e: Exception) {
-            CommandOutcome.error(
-                "Failed to reach Termux RunCommandService (${e.message ?: "security error"}). Ensure allow-external-apps=true.",
-            )
-        }
-    }
-
-    companion object {
-        const val TERMUX_PACKAGE = "com.termux"
-        const val TERMUX_SERVICE = "com.termux.app.RunCommandService"
-        const val ACTION_RUN_COMMAND = "com.termux.RUN_COMMAND"
-        const val PERMISSION_RUN_COMMAND = "com.termux.permission.RUN_COMMAND"
-        const val EXTRA_COMMAND_PATH = "com.termux.RUN_COMMAND_PATH"
-        const val EXTRA_ARGUMENTS = "com.termux.RUN_COMMAND_ARGUMENTS"
-        const val EXTRA_WORKDIR = "com.termux.RUN_COMMAND_WORKDIR"
-        const val EXTRA_BACKGROUND = "com.termux.RUN_COMMAND_BACKGROUND"
-        const val EXTRA_SESSION_ACTION = "com.termux.RUN_COMMAND_SESSION_ACTION"
-
-        fun isTermuxInstalled(context: Context): Boolean {
-            return runCatching {
-                context.packageManager.getPackageInfo(TERMUX_PACKAGE, 0)
-                true
-            }.getOrDefault(false)
-        }
-
-        fun buildTermuxIntent(
-            executableOrPath: String,
-            args: Array<String>,
-            prefs: YantraPrefs,
-        ): Intent {
-            val cleanExe = executableOrPath.trim()
-            val fullPath = if (cleanExe.startsWith("/")) {
-                cleanExe
-            } else {
-                val base = prefs.termuxCmdPath.trimEnd('/')
-                "$base/$cleanExe"
-            }
-            return Intent(ACTION_RUN_COMMAND).apply {
-                component = ComponentName(TERMUX_PACKAGE, TERMUX_SERVICE)
-                putExtra(EXTRA_COMMAND_PATH, fullPath)
-                putExtra(EXTRA_ARGUMENTS, args)
-                putExtra(EXTRA_WORKDIR, prefs.termuxCmdWorkDir)
-                putExtra(EXTRA_BACKGROUND, prefs.termuxCmdBackground)
-                putExtra(EXTRA_SESSION_ACTION, prefs.termuxCmdSessionAction.toString())
-            }
-        }
     }
 }
 

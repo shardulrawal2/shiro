@@ -83,10 +83,6 @@ object ShiroBackupManager {
         val swipeLeftCmd: String,
         val swipeRightCmd: String,
         val newsWebsite: String,
-        val termuxCmdPath: String,
-        val termuxCmdWorkDir: String,
-        val termuxCmdBackground: Boolean,
-        val termuxCmdSessionAction: Int,
         val locale: String,
         val disableBlinkingCursor: Boolean,
         val aiProvider: String,
@@ -186,10 +182,6 @@ object ShiroBackupManager {
                 swipeLeftCmd = prefs.swipeLeftCmd,
                 swipeRightCmd = prefs.swipeRightCmd,
                 newsWebsite = prefs.newsWebsite,
-                termuxCmdPath = prefs.termuxCmdPath,
-                termuxCmdWorkDir = prefs.termuxCmdWorkDir,
-                termuxCmdBackground = prefs.termuxCmdBackground,
-                termuxCmdSessionAction = prefs.termuxCmdSessionAction,
                 locale = prefs.locale,
                 disableBlinkingCursor = prefs.disableBlinkingCursor,
                 aiProvider = prefs.aiProvider,
@@ -236,10 +228,6 @@ object ShiroBackupManager {
         prefs.swipeLeftCmd = p.swipeLeftCmd
         prefs.swipeRightCmd = p.swipeRightCmd
         prefs.newsWebsite = p.newsWebsite
-        prefs.termuxCmdPath = p.termuxCmdPath
-        prefs.termuxCmdWorkDir = p.termuxCmdWorkDir
-        prefs.termuxCmdBackground = p.termuxCmdBackground
-        prefs.termuxCmdSessionAction = p.termuxCmdSessionAction
         prefs.locale = p.locale
         prefs.disableBlinkingCursor = p.disableBlinkingCursor
         prefs.aiProvider = p.aiProvider

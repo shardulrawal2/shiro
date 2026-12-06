@@ -145,4 +145,16 @@
 
     </LinearLayout>
 
+    <nl.dionsegijn.konfetti.xml.KonfettiView
+        android:id="@+id/mainKonfettiView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clickable="false"
+        android:elevation="24dp"
+        android:focusable="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

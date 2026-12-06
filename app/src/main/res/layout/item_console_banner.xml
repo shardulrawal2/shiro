@@ -6,12 +6,11 @@
     android:orientation="horizontal"
     android:paddingVertical="8dp">
 
-    <ImageView
-        android:id="@+id/bannerShiroAvatar"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:contentDescription="Shiro puppy mascot"
-        android:src="@drawable/ic_shiro_banner" />
+    <com.coderGtm.yantra.ui.shiro.ShiroPuppyView
+        android:id="@+id/bannerShiroPuppy"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:contentDescription="Animated Shiro puppy mascot" />
 
     <LinearLayout
         android:layout_width="0dp"

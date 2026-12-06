@@ -24,7 +24,7 @@ import com.coderGtm.yantra.commands.ext.TranslateService
 import com.coderGtm.yantra.commands.pro.ProCommands
 import com.coderGtm.yantra.crash.LocalCrashHandler
 import com.coderGtm.yantra.easter.EasterCommands
-import com.coderGtm.yantra.easter.InlineMiniGameSession
+import com.coderGtm.yantra.secret.SecretCommandRegistry
 import com.yalantis.ucrop.UCropActivity
 import com.coderGtm.yantra.data.db.YantraDatabase
 import com.coderGtm.yantra.data.repository.HistoryRepository
@@ -83,9 +83,6 @@ class YantraApplication : Application() {
     lateinit var initRunner: InitRunner
         private set
 
-    lateinit var miniGameSession: InlineMiniGameSession
-        private set
-
     lateinit var commandDispatcher: CommandDispatcher
         private set
 
@@ -102,15 +99,13 @@ class YantraApplication : Application() {
         contactsRepository = ContactsRepository(this, appScope)
         dictionaryService = DictionaryService(database.apiCacheDao())
         translateService = TranslateService()
-        quoteService = QuoteService()
+        quoteService = QuoteService(apiCacheDao = database.apiCacheDao())
         boredService = BoredService()
         aiKeyStore = EncryptedAiKeyStore(this)
         aiClient = AiClient(aiKeyStore)
         initRunner = InitRunner(database.userScriptDao(), prefs)
-        miniGameSession = InlineMiniGameSession()
 
         commandDispatcher = CommandDispatcher(prefs, historyRepository, aliasManager).apply {
-            miniGameSession = this@YantraApplication.miniGameSession
             registerAll(CoreCommands.buildAll({ this }, weatherService))
             registerAll(
                 ExtendedCommands.buildAll(
@@ -123,7 +118,8 @@ class YantraApplication : Application() {
                 ),
             )
             registerAll(ProCommands.buildAll(aiClient, initRunner))
-            registerAll(EasterCommands.buildAll(this@YantraApplication.miniGameSession))
+            registerAll(EasterCommands.buildAll())
+            registerSecrets(SecretCommandRegistry.buildAll())
         }
 
         packageIndexManager = PackageIndexManager(this, appRepository, prefs, appScope).also {

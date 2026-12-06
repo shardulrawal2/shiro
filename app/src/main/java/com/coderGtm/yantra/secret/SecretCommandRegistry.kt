@@ -1,0 +1,125 @@
+package com.coderGtm.yantra.secret
+
+import com.coderGtm.yantra.audio.ShiroSoundEngine
+import com.coderGtm.yantra.commands.CommandContext
+import com.coderGtm.yantra.commands.CommandHandler
+import com.coderGtm.yantra.commands.CommandOutcome
+import com.coderGtm.yantra.commands.ParsedCommandAST
+import com.coderGtm.yantra.theme.ThemeRegistry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Registry of all 6 ultra-secret hidden commands.
+ * CRITICAL STEALTH INVARIANT: These handlers are NEVER exposed in `list commands`, `help`,
+ * [com.coderGtm.yantra.terminal.SuggestionEngine], or typo suggestions — they execute ONLY when typed verbatim.
+ */
+object SecretCommandRegistry {
+    val SECRET_NAMES: Set<String> = setOf(
+        "gravity",
+        "blackhole",
+        "overclock",
+        "party",
+        "nuke",
+        "konami",
+    )
+
+    fun buildAll(): List<CommandHandler> = listOf(
+        GravityCommand(),
+        BlackHoleCommand(),
+        OverclockCommand(),
+        PartyCommand(),
+        NukeCommand(),
+        KonamiCommand(),
+    )
+}
+
+private class GravityCommand : CommandHandler {
+    override val name = "gravity"
+    override val category = "Secret"
+    override val summary = "Suspend gravity for visible terminal lines"
+    override val usage = "gravity"
+
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openGravityChaos()
+        }
+        return CommandOutcome.warning("Gravity disabled! Tilt your device or drag lines to toss.")
+    }
+}
+
+private class BlackHoleCommand : CommandHandler {
+    override val name = "blackhole"
+    override val category = "Secret"
+    override val summary = "Summon a console singularity"
+    override val usage = "blackhole"
+
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openBlackHoleOverlay()
+        }
+        return CommandOutcome.info("Event horizon opened...", isItalic = true)
+    }
+}
+
+private class OverclockCommand : CommandHandler {
+    override val name = "overclock"
+    override val category = "Secret"
+    override val summary = "Engage virtual turbo diagnostic deck"
+    override val usage = "overclock"
+
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openOverclockDeck()
+        }
+        return CommandOutcome.success("Opening Shiro Overclock Deck...")
+    }
+}
+
+private class PartyCommand : CommandHandler {
+    override val name = "party"
+    override val category = "Secret"
+    override val summary = "Launch confetti party mode"
+    override val usage = "party"
+
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openPartyMode()
+        }
+        return CommandOutcome.success("Let's party!")
+    }
+}
+
+private class NukeCommand : CommandHandler {
+    override val name = "nuke"
+    override val category = "Secret"
+    override val summary = "Initiate harmless 5-second nuke prank"
+    override val usage = "nuke"
+
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openNukePrank()
+        }
+        return CommandOutcome.warning("T-minus 5 seconds...")
+    }
+}
+
+private class KonamiCommand : CommandHandler {
+    override val name = "konami"
+    override val category = "Secret"
+    override val summary = "Unlock secret Golden Shiro theme"
+    override val usage = "konami"
+
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        ctx.prefs.theme = ThemeRegistry.SECRET_GOLDEN_SHIRO_ID
+        if (!ctx.prefs.userNamePrefix.contains("\u265B")) {
+            ctx.prefs.userNamePrefix = "\u265B "
+        }
+        ShiroSoundEngine.playKonamiFanfare(false)
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.refreshAppearance()
+            ctx.host.triggerKonamiCelebration()
+        }
+        return CommandOutcome.success("\u265B SECRET UNLOCKED: Golden Shiro theme + Crown prompt active!")
+    }
+}

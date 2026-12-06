@@ -19,6 +19,9 @@ ucrop = "2.2.9"
 securityCrypto = "1.1.0-alpha06"
 markwon = "4.6.2"
 luaj = "3.0.1"
+lottie = "6.7.1"
+dynamicanimation = "1.1.0"
+konfetti = "2.0.5"
 junit = "4.13.2"
 robolectric = "4.14.1"
 androidxTestCore = "1.6.1"
@@ -44,6 +47,9 @@ ucrop = { group = "com.github.yalantis", name = "ucrop", version.ref = "ucrop" }
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
 markwon-core = { group = "io.noties.markwon", name = "core", version.ref = "markwon" }
 luaj-jse = { group = "org.luaj", name = "luaj-jse", version.ref = "luaj" }
+lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
+androidx-dynamicanimation = { group = "androidx.dynamicanimation", name = "dynamicanimation", version.ref = "dynamicanimation" }
+konfetti-xml = { group = "nl.dionsegijn", name = "konfetti-xml", version.ref = "konfetti" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-test-core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }

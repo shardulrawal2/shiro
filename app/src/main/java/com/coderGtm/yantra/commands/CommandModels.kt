@@ -87,9 +87,21 @@ interface CommandHostCallbacks {
         onCancelled: () -> Unit,
     ) = Unit
     fun showTypoSuggestionChips(suggestions: List<String>, trailingArgs: String) = Unit
+    fun openShiroCompanion(mode: String = "greet") = Unit
+    fun openArcadeHub() = Unit
     fun openSnakeGame() = Unit
+    fun open2048Game() = Unit
+    fun openWordleGame() = Unit
+    fun openTttGame() = Unit
     fun openMatrixOverlay() = Unit
-    fun openZenOverlay(minutes: Int) = Unit
+    fun openZenOverlay(minutes: Int, taskName: String = "") = Unit
+    fun openGravityChaos() = Unit
+    fun openBlackHoleOverlay() = Unit
+    fun openOverclockDeck() = Unit
+    fun openPartyMode() = Unit
+    fun openNukePrank() = Unit
+    fun triggerKonamiCelebration() = Unit
+    fun getConsoleLinesSnapshot(): List<String> = emptyList()
 }
 
 class CommandContext(

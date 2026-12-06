@@ -277,7 +277,20 @@ object ThemeRegistry {
 
     val DEFAULT_THEME: ThemePalette = PRESETS.first { it.id == 0 }
 
-    fun findById(id: Int): ThemePalette? = PRESETS.firstOrNull { it.id == id }
+    const val SECRET_GOLDEN_SHIRO_ID = 999
+
+    val GOLDEN_SHIRO_THEME = ThemePalette(
+        id = SECRET_GOLDEN_SHIRO_ID,
+        name = "Golden Shiro",
+        isDark = true,
+        category = "Secret",
+        slots = listOf("#0A0800", "#FFE082", "#FFD700", "#FFD700", "#FFF8E1", "#FF5252", "#00F5D4", "#FFD700"),
+    )
+
+    val SECRET_THEMES: List<ThemePalette> = listOf(GOLDEN_SHIRO_THEME)
+
+    fun findById(id: Int): ThemePalette? =
+        PRESETS.firstOrNull { it.id == id } ?: SECRET_THEMES.firstOrNull { it.id == id }
 
     fun findByName(name: String): ThemePalette? {
         val trimmed = name.trim()

@@ -51,7 +51,6 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsSwipeLeftInput.setText(prefs.swipeLeftCmd)
         binding.settingsSwipeRightInput.setText(prefs.swipeRightCmd)
         binding.settingsNewsInput.setText(prefs.newsWebsite)
-        binding.settingsTermuxPathInput.setText(prefs.termuxCmdPath)
         binding.settingsInitEnabledCheck.isChecked = prefs.initScriptEnabled
 
         binding.settingsSaveBtn.setOnClickListener {
@@ -73,8 +72,6 @@ class SettingsActivity : AppCompatActivity() {
             prefs.swipeRightCmd = binding.settingsSwipeRightInput.text?.toString().orEmpty().trim()
             prefs.newsWebsite = binding.settingsNewsInput.text?.toString().orEmpty().trim()
                 .ifEmpty { "https://news.google.com/" }
-            prefs.termuxCmdPath = binding.settingsTermuxPathInput.text?.toString().orEmpty().trim()
-                .ifEmpty { "/data/data/com.termux/files/usr/bin/" }
             prefs.initScriptEnabled = binding.settingsInitEnabledCheck.isChecked
 
             val newPin = binding.settingsAppLockPinInput.text?.toString().orEmpty().trim()

@@ -49,10 +49,10 @@ class YantraPrefsTest {
         assertEquals("", prefs.swipeLeftCmd)
         assertEquals("", prefs.swipeRightCmd)
         assertEquals("https://news.google.com/", prefs.newsWebsite)
-        assertEquals("/data/data/com.termux/files/usr/bin/", prefs.termuxCmdPath)
-        assertEquals("/data/data/com.termux/files/home/", prefs.termuxCmdWorkDir)
-        assertFalse(prefs.termuxCmdBackground)
-        assertEquals(0, prefs.termuxCmdSessionAction)
+        assertEquals(0, prefs.game2048BestScore)
+        assertEquals(0, prefs.zenTotalMinutes)
+        assertEquals(0, prefs.zenSessionsCompleted)
+        assertFalse(prefs.arcadeMuted)
         assertEquals("", prefs.appLockPswd)
         assertEquals("system", prefs.locale)
         assertFalse(prefs.disableBlinkingCursor)
@@ -82,10 +82,9 @@ class YantraPrefsTest {
         prefs.swipeLeftCmd = "settings"
         prefs.swipeRightCmd = "list apps"
         prefs.newsWebsite = "https://news.ycombinator.com/"
-        prefs.termuxCmdPath = "/data/data/com.termux/files/usr/bin/bash"
-        prefs.termuxCmdWorkDir = "/sdcard"
-        prefs.termuxCmdBackground = true
-        prefs.termuxCmdSessionAction = 2
+        prefs.game2048BestScore = 4096
+        prefs.recordZenSession(25)
+        prefs.arcadeMuted = true
         prefs.appLockPswd = "hashed_value"
         prefs.locale = "en-US"
         prefs.disableBlinkingCursor = true
@@ -112,10 +111,10 @@ class YantraPrefsTest {
         assertEquals("settings", reloaded.swipeLeftCmd)
         assertEquals("list apps", reloaded.swipeRightCmd)
         assertEquals("https://news.ycombinator.com/", reloaded.newsWebsite)
-        assertEquals("/data/data/com.termux/files/usr/bin/bash", reloaded.termuxCmdPath)
-        assertEquals("/sdcard", reloaded.termuxCmdWorkDir)
-        assertTrue(reloaded.termuxCmdBackground)
-        assertEquals(2, reloaded.termuxCmdSessionAction)
+        assertEquals(4096, reloaded.game2048BestScore)
+        assertEquals(25, reloaded.zenTotalMinutes)
+        assertEquals(1, reloaded.zenSessionsCompleted)
+        assertTrue(reloaded.arcadeMuted)
         assertEquals("hashed_value", reloaded.appLockPswd)
         assertEquals("en-US", reloaded.locale)
         assertTrue(reloaded.disableBlinkingCursor)

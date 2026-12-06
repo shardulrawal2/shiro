@@ -404,7 +404,7 @@ object CommandCatalogFormatter {
         CatalogGroup(
             key = "power",
             header = "── POWER & AUTOMATION ──",
-            commands = setOf("calc", "todo", "notes", "ai", "gupt", "termux", "init", "scripts", "run", "sleep", "backup"),
+            commands = setOf("calc", "todo", "notes", "ai", "gupt", "init", "scripts", "run", "sleep", "backup"),
         ),
         CatalogGroup(
             key = "fun",
@@ -432,7 +432,7 @@ object CommandCatalogFormatter {
         "location" to "Show GPS coordinates & city",
         "timer" to "Show uptime or countdown",
         "sysinfo" to "Device OS, RAM & CPU stats",
-        "vibe" to "Trigger haptic vibration",
+        "vibe" to "Multi-sensory chime & haptic presets",
         "battery" to "Battery level & charge bar",
         "screentime" to "Daily app usage stats",
         "alarm" to "Set an OS Clock alarm",
@@ -453,7 +453,7 @@ object CommandCatalogFormatter {
         "time" to "Local or world city clock",
         "dict" to "English dictionary lookup",
         "translate" to "Translate text via MyMemory",
-        "quote" to "Fetch a random quote",
+        "quote" to "ZenQuotes wisdom & offline pool",
         "bored" to "Suggest a quick activity",
         "theme" to "Switch active color theme",
         "themes" to "Open custom theme designer",
@@ -469,16 +469,15 @@ object CommandCatalogFormatter {
         "notes" to "Create & view local notes",
         "ai" to "Ask BYOK AI assistant",
         "gupt" to "Private incognito browser",
-        "termux" to "Run command in Termux",
         "init" to "Run startup init Lua script",
         "scripts" to "Manage Lua scripts",
         "run" to "Execute sandboxed Lua script",
         "sleep" to "Toggle queue-only sleep mode",
         "backup" to "Encrypted .shirobak backup",
-        "play" to "Play Snake, Wordle, TTT, Hack",
-        "zen" to "Distraction-free focus mode",
-        "matrix" to "Digital rain terminal screensaver",
-        "shiro" to "Greet Shiro & find secrets",
+        "play" to "Arcade Hub: Snake, 2048, Wordle, TTT",
+        "zen" to "Deep Focus Studio + soundscapes",
+        "matrix" to "Interactive Matrix rain + soundtrack",
+        "shiro" to "Interactive animated Shiro companion",
     )
 
     fun tightSummary(handler: CommandHandler): String {
@@ -930,29 +929,37 @@ class SysInfoCommand : CommandHandler {
 class VibeCommand : CommandHandler {
     override val name = "vibe"
     override val category = "Device"
-    override val summary = "Trigger haptic vibration pulse"
-    override val usage = "vibe [ms]"
+    override val summary = "Multi-sensory AudioTrack chimes & haptic waveform presets (shiro|chill|hype|retro|heartbeat|cyber|list|<ms>)"
+    override val usage = "vibe [shiro|chill|hype|retro|heartbeat|cyber|list|<ms>]"
 
-    @Suppress("DEPRECATION")
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        val ms = ast.positionalArgs.firstOrNull()?.toLongOrNull()?.coerceIn(10L, 5000L) ?: 100L
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vm = ctx.context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-            vm?.defaultVibrator
-        } else {
-            ctx.context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-        } ?: return CommandOutcome.error("Vibrator unavailable.")
-
-        if (!vibrator.hasVibrator()) {
-            return CommandOutcome.warning("Device reports no vibrator hardware.")
+        val arg = ast.positionalArgs.firstOrNull()?.trim()
+        if (arg.equals("list", ignoreCase = true)) {
+            val lines = mutableListOf(
+                CommandOutputLine("Available Vibe Presets:", ConsoleOutputMode.WARNING),
+            )
+            com.coderGtm.yantra.audio.VibeEngine.VibePreset.entries.forEach { preset ->
+                lines.add(
+                    CommandOutputLine(
+                        "  ${preset.key.padEnd(11)} - ${preset.description}",
+                        ConsoleOutputMode.STDOUT,
+                    ),
+                )
+            }
+            lines.add(CommandOutputLine("Usage: $usage", ConsoleOutputMode.SUGGESTION))
+            return CommandOutcome(0, lines)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
-        } else {
-            vibrator.vibrate(ms)
+        val durationMs = arg?.toLongOrNull()
+        if (durationMs != null) {
+            val res = com.coderGtm.yantra.audio.VibeEngine.playCustomDuration(ctx.context, durationMs)
+            return CommandOutcome.success(res.outputLine)
         }
-        return CommandOutcome.success("Vibrated for ${ms}ms.")
+
+        val preset = com.coderGtm.yantra.audio.VibeEngine.VibePreset.resolve(arg)
+            ?: return CommandOutcome.error("Unknown vibe '$arg'. Run 'vibe list' to see all presets.")
+        val res = com.coderGtm.yantra.audio.VibeEngine.playPreset(ctx.context, preset)
+        return CommandOutcome.success(res.outputLine)
     }
 }
 

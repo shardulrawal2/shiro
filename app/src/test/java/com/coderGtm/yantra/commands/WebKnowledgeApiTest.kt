@@ -152,26 +152,53 @@ class WebKnowledgeApiTest {
     }
 
     @Test
-    fun `quote uses DummyJSON endpoint and falls back to 20 offline quotes on error`() = runBlocking {
+    fun `quote fetches zenquotes batch caches 6h rotates unseen and falls back cleanly`() = runBlocking {
         server.enqueue(
             MockResponse().setResponseCode(200).setBody(
-                """{"id":7,"quote":"Simplicity scales.","author":"Shiro"}""",
+                """[{"q":"Simplicity scales.","a":"Shiro"},{"q":"Build things that last.","a":"Marcus"}]""",
             ),
         )
         val service = QuoteService(
             client = client,
             rateLimiter = TokenBucketRateLimiter(10) { nowMs },
-            endpointUrl = server.url("/quotes/random").toString(),
+            apiCacheDao = db.apiCacheDao(),
+            batchEndpointUrl = server.url("/api/quotes").toString(),
+            randomEndpointUrl = server.url("/api/random").toString(),
+            clockMs = { nowMs },
+            randomPicker = { 0 },
         )
 
-        val online = service.getRandomQuote()
-        assertFalse(online.fromOfflineFallback)
-        assertEquals("Simplicity scales.", online.quote)
-        assertEquals("Shiro", online.author)
+        val first = service.getRandomQuote()
+        assertFalse(first.fromOfflineFallback)
+        assertEquals("zenquotes.io", first.source)
+        assertEquals("Simplicity scales.", first.quote)
+        assertEquals("Shiro", first.author)
 
+        // Second call pops unseen quote without making another HTTP call
+        val second = service.getRandomQuote()
+        assertFalse(second.fromOfflineFallback)
+        assertEquals("Build things that last.", second.quote)
+        assertEquals(1, server.requestCount)
+        assertTrue(db.apiCacheDao().getFresh(QuoteService.CACHE_KEY_BATCH, nowMs) != null)
+
+        // Expire cache + fail batch -> fallback to /api/random
+        nowMs += QuoteService.SIX_HOURS_MS + 1000L
+        server.enqueue(MockResponse().setResponseCode(500))
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{"q":"Random wisdom wins.","a":"Seneca"}]""",
+            ),
+        )
+        val randomOnline = service.getRandomQuote()
+        assertFalse(randomOnline.fromOfflineFallback)
+        assertEquals("Random wisdom wins.", randomOnline.quote)
+
+        // Server shutdown -> fallback to 20 offline quotes
+        nowMs += QuoteService.SIX_HOURS_MS + 1000L
         server.shutdown()
         val offline = service.getRandomQuote()
         assertTrue(offline.fromOfflineFallback)
+        assertEquals("offline", offline.source)
         assertEquals(20, QuoteService.OFFLINE_QUOTES.size)
         assertTrue(QuoteService.OFFLINE_QUOTES.any { it.first == offline.quote })
     }

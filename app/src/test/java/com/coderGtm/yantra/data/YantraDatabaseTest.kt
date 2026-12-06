@@ -76,8 +76,8 @@ class YantraDatabaseTest {
         assertEquals(1, db.aliasDao().deleteByName("yts"))
 
         // 3. PrimarySuggestionDao
-        db.primarySuggestionDao().upsert(PrimarySuggestionEntity("termux", "COMMAND", 10, isVisible = true))
-        assertTrue(db.primarySuggestionDao().getVisible().any { it.token == "termux" })
+        db.primarySuggestionDao().upsert(PrimarySuggestionEntity("zen", "COMMAND", 10, isVisible = true))
+        assertTrue(db.primarySuggestionDao().getVisible().any { it.token == "zen" })
 
         // 4. CommandHistoryDao
         db.commandHistoryDao().insertAndPrune(

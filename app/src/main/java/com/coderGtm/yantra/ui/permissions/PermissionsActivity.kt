@@ -2,6 +2,7 @@ package com.coderGtm.yantra.ui.permissions
 
 import android.Manifest
 import android.app.AppOpsManager
+import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
@@ -101,6 +102,8 @@ class PermissionsActivity : AppCompatActivity() {
 
     private fun refreshStatus() {
         fun mark(ok: Boolean) = if (ok) "[GRANTED]" else "[MISSING]"
+        val nm = getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
+        val dndOk = nm?.isNotificationPolicyAccessGranted == true
         val lines = buildList {
             add("Contacts (call/text) : ${mark(isGranted(Manifest.permission.READ_CONTACTS))}")
             add("Location (location)  : ${mark(isGranted(Manifest.permission.ACCESS_FINE_LOCATION))}")
@@ -108,7 +111,7 @@ class PermissionsActivity : AppCompatActivity() {
             add("Phone (call)         : ${mark(isGranted(Manifest.permission.CALL_PHONE))}")
             add("Usage Stats          : ${mark(hasUsageAccess())}")
             add("Accessibility Lock   : ${mark(ShiroAccessibilityService.isServiceEnabled(this@PermissionsActivity))}")
-            add("Termux RUN_COMMAND   : ${mark(isGranted("com.termux.permission.RUN_COMMAND"))}")
+            add("Zen DND Policy       : ${mark(dndOk)}")
         }
         binding.permissionsSummaryText.text = lines.joinToString("\n")
     }

@@ -3,15 +3,19 @@ package com.coderGtm.yantra.easter
 import com.coderGtm.yantra.commands.CommandContext
 import com.coderGtm.yantra.commands.CommandHandler
 import com.coderGtm.yantra.commands.CommandOutcome
-import com.coderGtm.yantra.commands.CommandOutputLine
 import com.coderGtm.yantra.commands.ParsedCommandAST
-import com.coderGtm.yantra.terminal.ConsoleOutputMode
+import com.coderGtm.yantra.ui.shiro.ShiroCompanionDialogFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.random.Random
 
+/**
+ * Clean flagship Easter-egg and Arcade/Matrix/Zen command handlers.
+ * Launches genuine custom-Canvas DialogFragments (ZERO ASCII dog art or inline text game hacks).
+ */
 object EasterCommands {
-    fun buildAll(miniGameSession: InlineMiniGameSession): List<CommandHandler> = listOf(
+    fun buildAll(): List<CommandHandler> = listOf(
         ShiroCommand("shiro"),
         ShiroCommand("woof"),
         PetCommand(),
@@ -20,70 +24,83 @@ object EasterCommands {
         WalkCommand(),
         SudoCommand(),
         RmEasterEggCommand(),
-        PlayCommand(miniGameSession),
+        PlayCommand(),
         MatrixCommand(),
         ZenCommand(),
     )
+
+    private val SHIRO_QUOTES = listOf(
+        "Woof! Ready to fetch your favorite apps!",
+        "Arf! Tail wagging at 60 FPS!",
+        "Yip! All systems sniffing clean!",
+        "Bork! Did someone mention a biscuit?",
+    )
+
+    fun sudoRoast(commandArgs: String): String {
+        val lower = commandArgs.lowercase(Locale.ROOT)
+        return if (lower.contains("rm") || lower.contains("format") || lower.contains("dd")) {
+            "Nice try. Shiro refuses to delete your phone. Have a biscuit instead. \uD83E\uDDB4"
+        } else {
+            "Permission denied even with sudo \u2014 Shiro is the only root pup around here. \uD83E\uDDB4"
+        }
+    }
+
+    internal fun randomShiroQuote(index: Int = Random.nextInt(SHIRO_QUOTES.size)): String =
+        SHIRO_QUOTES[index.coerceIn(0, SHIRO_QUOTES.lastIndex)]
 }
 
 class ShiroCommand(override val name: String) : CommandHandler {
     override val category = "Fun"
-    override val summary = "Greet Shiro the cotton-ball pup & find hidden secrets"
+    override val summary = "Open animated Shiro the cotton-ball pup companion"
     override val usage = name
 
-    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome =
-        CommandOutcome(0, ShiroEasterEggs.shiroGreeting())
+    override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_GREET)
+        }
+        return CommandOutcome.success("\uD83D\uDC3E Shiro: \"${EasterCommands.randomShiroQuote()}\"")
+    }
 }
 
 class PetCommand : CommandHandler {
     override val name = "pet"
     override val category = "Fun"
-    override val summary = "Pet Shiro and increase his happiness meter"
+    override val summary = "Pet animated Shiro and grow his happiness meter"
     override val usage = "pet"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         val pets = ctx.prefs.incrementShiroPetCount()
-        val meter = ShiroEasterEggs.happinessMeter(pets)
-        return CommandOutcome.ok(
-            CommandOutputLine("🐾 *tail wag wag!* 💕", ConsoleOutputMode.PROMPT_ACCENT),
-            CommandOutputLine(meter, ConsoleOutputMode.SUCCESS),
-        )
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_PET)
+        }
+        return CommandOutcome.success("\uD83D\uDC3E *tail wag!* Shiro loves the pets! (Pets: $pets)")
     }
 }
 
 class CottonballCommand(override val name: String) : CommandHandler {
     override val category = "Fun"
-    override val summary = "Shiro rolls into a Shin-chan Cotton Candy ball"
+    override val summary = "Shiro morphs into his iconic Cotton Candy ball"
     override val usage = name
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        val lines = mutableListOf<CommandOutputLine>()
-        ShiroEasterEggs.COTTONBALL_FRAMES.forEachIndexed { idx, frame ->
-            val mode = if (idx == ShiroEasterEggs.COTTONBALL_FRAMES.lastIndex) {
-                ConsoleOutputMode.PROMPT_ACCENT
-            } else {
-                ConsoleOutputMode.STDOUT
-            }
-            frame.forEach { lines.add(CommandOutputLine(it, mode)) }
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_COTTONBALL)
         }
-        lines.add(CommandOutputLine("Shiro rolled into his iconic Cotton Candy ball! ☁️", ConsoleOutputMode.SUCCESS))
-        return CommandOutcome(0, lines)
+        return CommandOutcome.success("\u2601\uFE0F WATAGASHI! Shiro rolled into his Cotton Candy ball!")
     }
 }
 
 class WalkCommand : CommandHandler {
     override val name = "walk"
     override val category = "Fun"
-    override val summary = "Take Shiro out for a quick terminal walk"
+    override val summary = "Take animated Shiro out for a playful trot"
     override val usage = "walk"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        val lines = mutableListOf<CommandOutputLine>()
-        ShiroEasterEggs.WALK_FRAMES.forEachIndexed { i, frame ->
-            val mode = if (i == ShiroEasterEggs.WALK_FRAMES.lastIndex) ConsoleOutputMode.SUCCESS else ConsoleOutputMode.STDOUT
-            lines.add(CommandOutputLine(frame, mode))
+        withContext(Dispatchers.Main.immediate) {
+            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_WALK)
         }
-        return CommandOutcome(0, lines)
+        return CommandOutcome.success("\uD83D\uDC3E Taking Shiro for a lively walk!")
     }
 }
 
@@ -94,7 +111,7 @@ class SudoCommand : CommandHandler {
     override val usage = "sudo <command>"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome =
-        CommandOutcome.warning(ShiroEasterEggs.sudoRoast(ast.rawArgRemainder))
+        CommandOutcome.warning(EasterCommands.sudoRoast(ast.rawArgRemainder))
 }
 
 class RmEasterEggCommand : CommandHandler {
@@ -106,31 +123,43 @@ class RmEasterEggCommand : CommandHandler {
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         val raw = ast.rawArgRemainder.trim().lowercase(Locale.ROOT)
         return if (raw.contains("-rf") && raw.contains("/")) {
-            CommandOutcome.warning("Nice try. Shiro refuses to delete your phone. Have a biscuit instead. 🦴")
+            CommandOutcome.warning("Nice try. Shiro refuses to delete your phone. Have a biscuit instead. \uD83E\uDDB4")
         } else {
             CommandOutcome.info("Use 'notes rm <id>' or 'todo rm <id>' to remove items.")
         }
     }
 }
 
-class PlayCommand(
-    private val session: InlineMiniGameSession,
-) : CommandHandler {
+class PlayCommand : CommandHandler {
     override val name = "play"
     override val category = "Fun"
-    override val summary = "Play built-in CLI games (snake | wordle | ttt | hack)"
-    override val usage = "play <snake|wordle|ttt|hack>"
+    override val summary = "Open Arcade Hub or launch Snake, 2048, Wordle, or Tic-Tac-Toe"
+    override val usage = "play [snake | 2048 | wordle | ttt]"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        return when (ast.positionalArgs.firstOrNull()?.lowercase(Locale.ROOT)) {
+        val arg = ast.positionalArgs.firstOrNull()?.lowercase(Locale.ROOT)?.trim()
+        return when (arg) {
+            null, "" -> {
+                withContext(Dispatchers.Main.immediate) { ctx.host.openArcadeHub() }
+                CommandOutcome.info("Opening Shiro Arcade Hub...", isItalic = true)
+            }
             "snake" -> {
                 withContext(Dispatchers.Main.immediate) { ctx.host.openSnakeGame() }
-                CommandOutcome.success("Launching Shiro Snake (Best: ${ctx.prefs.snakeHighScore})...")
+                CommandOutcome.success("Launching Snake (Best: ${ctx.prefs.snakeHighScore})...")
             }
-            "wordle" -> session.startWordle()
-            "ttt", "tictactoe" -> session.startTicTacToe()
-            "hack" -> session.startHack()
-            else -> CommandOutcome.error("Usage: $usage")
+            "2048" -> {
+                withContext(Dispatchers.Main.immediate) { ctx.host.open2048Game() }
+                CommandOutcome.success("Launching 2048 (Best: ${ctx.prefs.game2048BestScore})...")
+            }
+            "wordle" -> {
+                withContext(Dispatchers.Main.immediate) { ctx.host.openWordleGame() }
+                CommandOutcome.success("Launching Wordle (Wins: ${ctx.prefs.wordleWins}, Streak: ${ctx.prefs.wordleStreak})...")
+            }
+            "ttt", "tictactoe" -> {
+                withContext(Dispatchers.Main.immediate) { ctx.host.openTttGame() }
+                CommandOutcome.success("Launching Tic-Tac-Toe...")
+            }
+            else -> CommandOutcome.error("Unknown game '$arg'. Usage: $usage")
         }
     }
 }
@@ -138,24 +167,32 @@ class PlayCommand(
 class MatrixCommand : CommandHandler {
     override val name = "matrix"
     override val category = "Fun"
-    override val summary = "Launch full-screen Matrix digital rain mode"
+    override val summary = "Launch full-screen interactive Matrix rain with soundtrack"
     override val usage = "matrix"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         withContext(Dispatchers.Main.immediate) { ctx.host.openMatrixOverlay() }
-        return CommandOutcome.info("Entering the Matrix... Tap screen or Back to exit.", isItalic = true)
+        return CommandOutcome.info("Entering the Matrix... Drag screen to bend rain.", isItalic = true)
     }
 }
 
 class ZenCommand : CommandHandler {
     override val name = "zen"
     override val category = "Fun"
-    override val summary = "Launch calm Zen Pomodoro focus overlay (zen [minutes])"
-    override val usage = "zen [minutes]"
+    override val summary = "Launch Zen Deep Focus Studio (zen [minutes] [task...])"
+    override val usage = "zen [minutes] [task...]"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        val minutes = ast.positionalArgs.firstOrNull()?.toIntOrNull()?.coerceIn(1, 180) ?: 25
-        withContext(Dispatchers.Main.immediate) { ctx.host.openZenOverlay(minutes) }
-        return CommandOutcome.info("Entering Zen Focus (${minutes}m)...", isItalic = true)
+        val args = ast.positionalArgs
+        val firstNum = args.firstOrNull()?.toIntOrNull()
+        val minutes = (firstNum ?: 25).coerceIn(1, 180)
+        val task = if (firstNum != null) {
+            args.drop(1).joinToString(" ").trim()
+        } else {
+            ast.rawArgRemainder.trim()
+        }
+        withContext(Dispatchers.Main.immediate) { ctx.host.openZenOverlay(minutes, task) }
+        val taskSuffix = if (task.isNotEmpty()) " \u2022 Focus: $task" else ""
+        return CommandOutcome.info("Entering Zen Studio (${minutes}m$taskSuffix)...", isItalic = true)
     }
 }

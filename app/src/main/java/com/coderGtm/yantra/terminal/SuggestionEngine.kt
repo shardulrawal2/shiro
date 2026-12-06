@@ -52,15 +52,16 @@ object SuggestionEngine {
         "bg" to setOf("pick", "random", "system"),
         "scripts" to setOf("ls"),
         "init" to setOf("run", "edit", "on", "off"),
-        "play" to setOf("snake", "wordle", "ttt", "hack"),
-        "zen" to setOf("25", "15", "45"),
+        "play" to setOf("snake", "2048", "wordle", "ttt"),
+        "zen" to setOf("25", "15", "45", "60"),
+        "vibe" to setOf("shiro", "chill", "hype", "retro", "heartbeat", "cyber", "list"),
     )
 
     val KNOWN_COMMANDS: List<String> = listOf(
         "launch", "list", "help", "clear", "echo", "calc", "flash", "lock",
         "weather", "location", "todo", "timer", "sysinfo", "vibe", "cd", "ls",
         "pwd", "open", "settings", "config", "alias", "unalias", "init",
-        "scripts", "run", "ai", "gupt", "termux", "backup", "sleep", "permissions",
+        "scripts", "run", "ai", "gupt", "backup", "sleep", "permissions",
         "tutorial", "call", "text", "email", "notify", "screentime", "battery",
         "alarm", "bluetooth", "internet", "speedtest", "time", "translate", "dict",
         "notes", "quote", "bored", "tts", "music", "search", "web", "news",
@@ -82,8 +83,9 @@ object SuggestionEngine {
         "search" to listOf("-e=google", "-e=ddg", "-e=youtube", "-e=wiki", "-e=github"),
         "scripts" to listOf("ls", "new", "edit", "rm"),
         "init" to listOf("run", "edit", "on", "off"),
-        "play" to listOf("snake", "wordle", "ttt", "hack"),
-        "zen" to listOf("25", "15", "45"),
+        "play" to listOf("snake", "2048", "wordle", "ttt"),
+        "zen" to listOf("25", "15", "45", "60"),
+        "vibe" to listOf("shiro", "chill", "hype", "retro", "heartbeat", "cyber", "list"),
         "help" to KNOWN_COMMANDS,
         "theme" to (ThemeRegistry.PRESETS.map { it.name } + "-1"),
     )

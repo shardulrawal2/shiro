@@ -1,7 +1,6 @@
 package com.coderGtm.yantra.commands
 
 import com.coderGtm.yantra.data.repository.HistoryRepository
-import com.coderGtm.yantra.easter.InlineMiniGameSession
 import com.coderGtm.yantra.prefs.YantraPrefs
 import com.coderGtm.yantra.terminal.ConsoleOutputMode
 import kotlinx.coroutines.Dispatchers
@@ -13,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Central command router enforcing:
  * - 150 ms duplicate-submit idempotency guard
  * - Sleep-mode commandQueue interception
- * - Active inline mini-game routing (Wordle / Tic-Tac-Toe / Hack)
  * - Single-pass alias expansion
+ * - Stealth secret-command routing (never exposed to help/list/suggestions/typo matcher)
  * - Damerau-Levenshtein "Did You Mean?" typo suggestions on unknown commands
  * - Command history + monotonic command counter updates
  */
@@ -24,8 +23,8 @@ class CommandDispatcher(
     private val aliasManager: AliasManager,
     private val clockMs: () -> Long = { System.currentTimeMillis() },
 ) {
-    var miniGameSession: InlineMiniGameSession? = null
     private val handlers = ConcurrentHashMap<String, CommandHandler>()
+    private val secretHandlers = ConcurrentHashMap<String, CommandHandler>()
     private val sleepQueue = ArrayDeque<String>()
 
     @Volatile
@@ -43,7 +42,13 @@ class CommandDispatcher(
         list.forEach(::register)
     }
 
+    fun registerSecrets(list: Iterable<CommandHandler>) {
+        list.forEach { secretHandlers[it.name.lowercase(Locale.ROOT)] = it }
+    }
+
     fun registeredCommandNames(): Set<String> = handlers.keys.toSet()
+
+    fun registeredSecretNames(): Set<String> = secretHandlers.keys.toSet()
 
     fun registeredHandlers(): List<CommandHandler> =
         handlers.values.sortedBy { it.name }
@@ -91,13 +96,6 @@ class CommandDispatcher(
             return CommandOutcome.warning("Shiro is sleeping. Queued command: $trimmed")
         }
 
-        val activeSession = miniGameSession
-        if (activeSession?.isActive() == true) {
-            val astPlaceholder = ParsedCommandAST(trimmed, trimmed, "", emptyMap(), emptyList(), "")
-            onAcceptedForExecution?.invoke(astPlaceholder)
-            return activeSession.handleInput(trimmed, nowMs = now)
-        }
-
         aliasManager.loadIfNeeded()
         val expanded = aliasManager.expand(trimmed)
         val ast = CommandParser.parse(trimmed, expanded)
@@ -105,7 +103,7 @@ class CommandDispatcher(
         onAcceptedForExecution?.invoke(ast)
 
         prefs.incrementNumOfCommandsEntered()
-        val handler = handlers[ast.primaryToken]
+        val handler = handlers[ast.primaryToken] ?: secretHandlers[ast.primaryToken]
         val outcome = if (handler == null) {
             val aliasNames = aliasManager.getAllCached().map { it.aliasName }
             val suggestions = CommandTypoMatcher.suggestCommands(
@@ -159,7 +157,7 @@ object ShiroLoadingIndicator {
             "dict", "translate" -> "\uD83D\uDC3E Shiro is digging through the dictionary"
             "location" -> "\uD83D\uDC3E Shiro is tracking your scent"
             "ai" -> "\uD83D\uDC3E Shiro is thinking"
-            "quote", "bored", "screentime", "run", "termux", "backup" -> "\uD83D\uDC3E Shiro is fetching"
+            "quote", "bored", "screentime", "run", "backup" -> "\uD83D\uDC3E Shiro is fetching"
             "bg" -> if (ast.positionalArgs.firstOrNull()?.equals("random", ignoreCase = true) == true) {
                 "\uD83D\uDC3E Shiro is fetching"
             } else {

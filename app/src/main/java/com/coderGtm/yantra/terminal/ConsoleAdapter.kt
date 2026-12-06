@@ -20,17 +20,21 @@ class ConsoleAdapter(
     private var theme: ResolvedTheme,
     private var typeface: Typeface,
     private var fontSizeSp: Float,
+    var staticMode: Boolean = false,
+    var onBannerPuppyClick: (() -> Unit)? = null,
 ) : ListAdapter<ConsoleLine, RecyclerView.ViewHolder>(DIFF) {
 
     fun updateAppearance(
         newTheme: ResolvedTheme,
         newTypeface: Typeface,
         newFontSizeSp: Float,
+        newStaticMode: Boolean = staticMode,
     ) {
-        val changed = theme != newTheme || typeface != newTypeface || fontSizeSp != newFontSizeSp
+        val changed = theme != newTheme || typeface != newTypeface || fontSizeSp != newFontSizeSp || staticMode != newStaticMode
         theme = newTheme
         typeface = newTypeface
         fontSizeSp = newFontSizeSp
+        staticMode = newStaticMode
         if (changed && itemCount > 0) {
             notifyItemRangeChanged(0, itemCount)
         }
@@ -72,6 +76,9 @@ class ConsoleAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(line: ConsoleLine) {
+            binding.bannerShiroPuppy.staticMode = staticMode
+            binding.bannerShiroPuppy.onPuppyTapped = { onBannerPuppyClick?.invoke() }
+
             binding.bannerTitleText.text = line.text
             binding.bannerTitleText.setTypeface(typeface, Typeface.BOLD)
             binding.bannerTitleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, (fontSizeSp + 1f).coerceAtMost(24f))

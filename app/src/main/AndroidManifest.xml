@@ -24,9 +24,9 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -37,13 +37,6 @@
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
-
-    <queries>
-        <package android:name="com.termux" />
-        <intent>
-            <action android:name="com.termux.RUN_COMMAND" />
-        </intent>
-    </queries>
 
     <application
         android:name=".YantraApplication"
@@ -118,16 +111,6 @@
 
         <activity
             android:name=".ui.permissions.PermissionsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Yantra" />
-
-        <activity
-            android:name=".easter.MatrixRainActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Yantra" />
-
-        <activity
-            android:name=".easter.ZenFocusActivity"
             android:exported="false"
             android:theme="@style/Theme.Yantra" />
 

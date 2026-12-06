@@ -99,6 +99,9 @@ dependencies {
     implementation(libs.androidx.security.crypto)
     implementation(libs.markwon.core)
     implementation(libs.luaj.jse)
+    implementation(libs.lottie)
+    implementation(libs.androidx.dynamicanimation)
+    implementation(libs.konfetti.xml)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

@@ -41,17 +41,29 @@ import com.coderGtm.yantra.commands.CommandDispatcher
 import com.coderGtm.yantra.commands.CommandHostCallbacks
 import com.coderGtm.yantra.commands.ContactChoice
 import com.coderGtm.yantra.commands.ShiroLoadingIndicator
+import com.coderGtm.yantra.arcade.ArcadeHubDialogFragment
+import com.coderGtm.yantra.arcade.Game2048DialogFragment
+import com.coderGtm.yantra.arcade.SnakeDialogFragment
+import com.coderGtm.yantra.arcade.TicTacToeDialogFragment
+import com.coderGtm.yantra.arcade.WordleDialogFragment
+import com.coderGtm.yantra.audio.ShiroSoundEngine
 import com.coderGtm.yantra.crash.LocalCrashHandler
 import com.coderGtm.yantra.data.db.PrimarySuggestionEntity
 import com.coderGtm.yantra.data.db.YantraDatabase
 import com.coderGtm.yantra.data.repository.HistoryRepository
 import com.coderGtm.yantra.databinding.ActivityMainBinding
-import com.coderGtm.yantra.easter.MatrixRainActivity
-import com.coderGtm.yantra.easter.SnakeGameDialogFragment
-import com.coderGtm.yantra.easter.ZenFocusActivity
 import com.coderGtm.yantra.font.FontManager
 import com.coderGtm.yantra.prefs.YantraPrefs
+import com.coderGtm.yantra.secret.BlackHoleOverlayDialogFragment
+import com.coderGtm.yantra.secret.GravityChaosDialogFragment
+import com.coderGtm.yantra.secret.NukePrankDialogFragment
+import com.coderGtm.yantra.secret.OverclockDeckDialogFragment
+import com.coderGtm.yantra.secret.PartyModeDialogFragment
 import com.coderGtm.yantra.service.ShiroAccessibilityService
+import com.coderGtm.yantra.ui.effects.ShiroKonfetti
+import com.coderGtm.yantra.ui.matrix.MatrixOverlayDialogFragment
+import com.coderGtm.yantra.ui.shiro.ShiroCompanionDialogFragment
+import com.coderGtm.yantra.ui.zen.ZenModeDialogFragment
 import com.coderGtm.yantra.terminal.ConsoleAdapter
 import com.coderGtm.yantra.terminal.ConsoleBuffer
 import com.coderGtm.yantra.terminal.ConsoleLine
@@ -258,17 +270,71 @@ class MainActivity : AppCompatActivity() {
             suggestionAdapter.submitList(chips)
         }
 
+        override fun openShiroCompanion(mode: String) {
+            ShiroCompanionDialogFragment.newInstance(mode)
+                .show(supportFragmentManager, ShiroCompanionDialogFragment.TAG)
+        }
+
+        override fun openArcadeHub() {
+            ArcadeHubDialogFragment().show(supportFragmentManager, ArcadeHubDialogFragment.TAG)
+        }
+
         override fun openSnakeGame() {
-            SnakeGameDialogFragment().show(supportFragmentManager, SnakeGameDialogFragment.TAG)
+            SnakeDialogFragment().show(supportFragmentManager, SnakeDialogFragment.TAG)
+        }
+
+        override fun open2048Game() {
+            Game2048DialogFragment().show(supportFragmentManager, Game2048DialogFragment.TAG)
+        }
+
+        override fun openWordleGame() {
+            WordleDialogFragment().show(supportFragmentManager, WordleDialogFragment.TAG)
+        }
+
+        override fun openTttGame() {
+            TicTacToeDialogFragment().show(supportFragmentManager, TicTacToeDialogFragment.TAG)
         }
 
         override fun openMatrixOverlay() {
-            startActivity(MatrixRainActivity.createIntent(this@MainActivity))
+            MatrixOverlayDialogFragment().show(supportFragmentManager, MatrixOverlayDialogFragment.TAG)
         }
 
-        override fun openZenOverlay(minutes: Int) {
-            startActivity(ZenFocusActivity.createIntent(this@MainActivity, minutes))
+        override fun openZenOverlay(minutes: Int, taskName: String) {
+            ZenModeDialogFragment.newInstance(minutes, taskName)
+                .show(supportFragmentManager, ZenModeDialogFragment.TAG)
         }
+
+        override fun openGravityChaos() {
+            GravityChaosDialogFragment.newInstance(getConsoleLinesSnapshot())
+                .show(supportFragmentManager, GravityChaosDialogFragment.TAG)
+        }
+
+        override fun openBlackHoleOverlay() {
+            val frag = BlackHoleOverlayDialogFragment.newInstance(getConsoleLinesSnapshot()).apply {
+                onSwallowCompleted = { clearConsole() }
+            }
+            frag.show(supportFragmentManager, BlackHoleOverlayDialogFragment.TAG)
+        }
+
+        override fun openOverclockDeck() {
+            OverclockDeckDialogFragment().show(supportFragmentManager, OverclockDeckDialogFragment.TAG)
+        }
+
+        override fun openPartyMode() {
+            PartyModeDialogFragment().show(supportFragmentManager, PartyModeDialogFragment.TAG)
+        }
+
+        override fun openNukePrank() {
+            NukePrankDialogFragment().show(supportFragmentManager, NukePrankDialogFragment.TAG)
+        }
+
+        override fun triggerKonamiCelebration() {
+            ShiroKonfetti.burstGolden(binding.mainKonfettiView)
+            ShiroSoundEngine.triggerHaptic(this@MainActivity, 55L, 200)
+        }
+
+        override fun getConsoleLinesSnapshot(): List<String> =
+            consoleAdapter.currentList.mapNotNull { line -> line.text.takeIf { it.isNotBlank() } }
     }
 
     private val sleepLauncher =
@@ -360,7 +426,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerViews() {
-        consoleAdapter = ConsoleAdapter(resolvedTheme, activeTypeface, prefs.fontSize.toFloat())
+        consoleAdapter = ConsoleAdapter(
+            theme = resolvedTheme,
+            typeface = activeTypeface,
+            fontSizeSp = prefs.fontSize.toFloat(),
+            staticMode = prefs.disableBlinkingCursor,
+            onBannerPuppyClick = {
+                ShiroCompanionDialogFragment.newInstance(ShiroCompanionDialogFragment.MODE_PET)
+                    .show(supportFragmentManager, ShiroCompanionDialogFragment.TAG)
+            },
+        )
         binding.consoleRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = consoleAdapter
@@ -974,7 +1049,7 @@ class MainActivity : AppCompatActivity() {
         binding.cmdInput.typeface = typeface
         binding.promptText.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp)
         binding.cmdInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp)
-        consoleAdapter.updateAppearance(resolvedTheme, typeface, fontSizeSp)
+        consoleAdapter.updateAppearance(resolvedTheme, typeface, fontSizeSp, newStaticMode = prefs.disableBlinkingCursor)
         suggestionAdapter.updateAppearance(resolvedTheme, typeface)
     }
 

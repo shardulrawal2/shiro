@@ -153,18 +153,6 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#78909C" />
 
-        <EditText
-            android:id="@+id/settingsTermuxPathInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#1E1E1E"
-            android:hint="Termux bin path"
-            android:inputType="textNoSuggestions"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
-
         <CheckBox
             android:id="@+id/settingsInitEnabledCheck"
             android:layout_width="match_parent"
