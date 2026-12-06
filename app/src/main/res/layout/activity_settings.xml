@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settingsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Shiro Settings Hub (SCR-03)"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="── PROMPT &amp; TERMINAL ──"
+            android:textColor="#00E676"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/settingsUsernameInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#1E1E1E"
+            android:hint="Prompt username (default: shiro)"
+            android:inputType="textNoSuggestions"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <EditText
+            android:id="@+id/settingsFontSizeInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#1E1E1E"
+            android:hint="Font size in sp (10–32, default: 16)"
+            android:inputType="number"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <CheckBox
+            android:id="@+id/settingsFullscreenCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Fullscreen (hide status bar)"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsShowCwdCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Show current directory in prompt"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsEinkCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="E-Ink Static Cursor (disable blinking &amp; animations)"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsRecencySortCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sort apps by Recency (uncheck for Alphabetical)"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsHideKeyboardCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hide keyboard after command submit"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsAutoScrollCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Auto-scroll to latest output"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsAutoExecCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Auto-launch complete suggestions"
+            android:textColor="#FFFFFF" />
+
+        <CheckBox
+            android:id="@+id/settingsArrowKeysCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Show ▲ ▼ history arrow controls"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="── GESTURES &amp; INTEGRATIONS ──"
+            android:textColor="#00E676"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/settingsSwipeLeftInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#1E1E1E"
+            android:hint="Swipe Left command (optional)"
+            android:inputType="textNoSuggestions"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <EditText
+            android:id="@+id/settingsSwipeRightInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#1E1E1E"
+            android:hint="Swipe Right command (optional)"
+            android:inputType="textNoSuggestions"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <EditText
+            android:id="@+id/settingsNewsInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#1E1E1E"
+            android:hint="News URL (https://...)"
+            android:inputType="textUri|textNoSuggestions"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <EditText
+            android:id="@+id/settingsTermuxPathInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#1E1E1E"
+            android:hint="Termux bin path"
+            android:inputType="textNoSuggestions"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <CheckBox
+            android:id="@+id/settingsInitEnabledCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Run 'init' Lua script on cold launch"
+            android:textColor="#FFFFFF" />
+
+        <EditText
+            android:id="@+id/settingsAppLockPinInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#1E1E1E"
+            android:hint="Set AppLock fallback password (leave blank to keep)"
+            android:inputType="textPassword|textNoSuggestions"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <Button
+            android:id="@+id/settingsSaveBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="#00E676"
+            android:text="Save Settings"
+            android:textColor="#000000"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="── TOOLS &amp; SCREENS ──"
+            android:textColor="#00E676"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/settingsThemesBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Theme Designer (SCR-04)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/settingsFontsBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Fonts &amp; Importer (SCR-06)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/settingsWallpaperBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Wallpaper Cropper (SCR-08)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/settingsPermissionsBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Permissions &amp; Screen Lock (SCR-12)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/settingsBackupBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Encrypted Backup &amp; Restore (SCR-13)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/settingsAiBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="BYOK AI Config (SCR-11)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/settingsOnboardingBtn"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Replay Onboarding Setup (SCR-02)"
+            android:textColor="#B0BEC5" />
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#05080D"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <TextView
+        android:id="@+id/zenClockText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:text="00:00"
+        android:textColor="#ECEFF4"
+        android:textSize="48sp"
+        android:textStyle="bold" />
+
+    <View
+        android:id="@+id/zenBreathCircle"
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/bg_shiro_dialog" />
+
+    <TextView
+        android:id="@+id/zenBreathText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:fontFamily="monospace"
+        android:text="Inhale deeply..."
+        android:textColor="#88C0D0"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/zenTimerText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="monospace"
+        android:text="Focus 25:00"
+        android:textColor="#90A4AE"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/zenExitBtn"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="Exit Zen Mode"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>

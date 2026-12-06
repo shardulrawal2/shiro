@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/onboardingRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0E0E0E">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="🐾 Welcome to Shiro CLI"
+            android:textColor="#00E676"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Minimalist native Kotlin terminal launcher — fast fuzzy launch, 19 palettes, Room-backed notes/todos, BYOK AI, G.U.P.T., and sandboxed Lua."
+            android:textColor="#B0BEC5"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Terminal Username ($&lt;name&gt;&gt; )"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/onboardingUsernameInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#1A1A1A"
+            android:hint="shiro"
+            android:inputType="textNoSuggestions"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#78909C" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="#161616"
+            android:fontFamily="monospace"
+            android:padding="14dp"
+            android:text="Quick Start:\n• Tap anywhere on canvas to type\n• 'launch spo' or tap a chip\n• 'list commands' for categorized guide\n• 'settings' for themes, AppLock, AI &amp; backup"
+            android:textColor="#CFD8DC"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/onboardingDefaultHomeBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Set Shiro as Default Home Launcher"
+            android:textColor="#00E676" />
+
+        <Button
+            android:id="@+id/onboardingPermissionsBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Review Optional Permissions (SCR-12)"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/onboardingFinishBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="#00E676"
+            android:text="Enter Shiro Terminal"
+            android:textColor="#000000"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+</ScrollView>

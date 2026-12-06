@@ -1,0 +1,13 @@
+# Gradle & IDE
+.gradle/
+**/build/
+*.iml
+.idea/
+.DS_Store
+
+# Local secrets & signing keystores
+local.properties
+*.jks
+*.keystore
+captures/
+.cxx/

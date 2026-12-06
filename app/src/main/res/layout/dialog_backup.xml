@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#121212"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="PBKDF2 + AES-256-GCM encrypted archive (.shirobak). Also accepts legacy .yantrabak files on restore."
+        android:textColor="#B0BEC5"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/backupPasswordInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="#1E1E1E"
+        android:hint="Backup encryption password (min 4 chars)"
+        android:inputType="textPassword|textNoSuggestions"
+        android:padding="12dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#78909C" />
+
+    <Button
+        android:id="@+id/backupExportBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:backgroundTint="#00E676"
+        android:text="Export Encrypted .shirobak"
+        android:textColor="#000000"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/backupImportBtn"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Import &amp; Restore Backup"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>

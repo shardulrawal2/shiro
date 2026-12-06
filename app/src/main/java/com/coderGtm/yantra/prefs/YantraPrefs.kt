@@ -1,0 +1,286 @@
+package com.coderGtm.yantra.prefs
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.json.JSONArray
+import java.io.File
+
+/**
+ * Synchronous wrapper around SharedPreferences("yantraSP") implementing all 28 baseline keys
+ * plus custom 8-slot theme persistence and resilient preference loading.
+ */
+class YantraPrefs(context: Context) {
+
+    private val appContext: Context = context.applicationContext
+    private val prefs: SharedPreferences = openPrefsSafely(appContext)
+
+    var theme: Int
+        get() = prefs.getInt(KEY_THEME, DEFAULT_THEME)
+        set(value) = prefs.edit().putInt(KEY_THEME, value).apply()
+
+    var font: String
+        get() = prefs.getString(KEY_FONT, DEFAULT_FONT) ?: DEFAULT_FONT
+        set(value) = prefs.edit().putString(KEY_FONT, value).apply()
+
+    var fontSize: Int
+        get() = prefs.getInt(KEY_FONT_SIZE, DEFAULT_FONT_SIZE)
+        set(value) = prefs.edit().putInt(KEY_FONT_SIZE, value.coerceIn(10, 32)).apply()
+
+    var username: String
+        get() = prefs.getString(KEY_USERNAME, DEFAULT_USERNAME) ?: DEFAULT_USERNAME
+        set(value) = prefs.edit().putString(KEY_USERNAME, value).apply()
+
+    var userNamePrefix: String
+        get() = prefs.getString(KEY_USER_NAME_PREFIX, DEFAULT_USER_NAME_PREFIX) ?: DEFAULT_USER_NAME_PREFIX
+        set(value) = prefs.edit().putString(KEY_USER_NAME_PREFIX, value).apply()
+
+    var fullScreen: Boolean
+        get() = prefs.getBoolean(KEY_FULL_SCREEN, DEFAULT_FULL_SCREEN)
+        set(value) = prefs.edit().putBoolean(KEY_FULL_SCREEN, value).apply()
+
+    var defaultWallpaper: Boolean
+        get() = prefs.getBoolean(KEY_DEFAULT_WALLPAPER, DEFAULT_DEFAULT_WALLPAPER)
+        set(value) = prefs.edit().putBoolean(KEY_DEFAULT_WALLPAPER, value).apply()
+
+    var useSystemWallpaper: Boolean
+        get() = prefs.getBoolean(KEY_USE_SYSTEM_WALLPAPER, DEFAULT_USE_SYSTEM_WALLPAPER)
+        set(value) = prefs.edit().putBoolean(KEY_USE_SYSTEM_WALLPAPER, value).apply()
+
+    var initCmdLog: Boolean
+        get() = prefs.getBoolean(KEY_INIT_CMD_LOG, DEFAULT_INIT_CMD_LOG)
+        set(value) = prefs.edit().putBoolean(KEY_INIT_CMD_LOG, value).apply()
+
+    var appSortMode: Int
+        get() = prefs.getInt(KEY_APP_SORT_MODE, DEFAULT_APP_SORT_MODE)
+        set(value) = prefs.edit().putInt(KEY_APP_SORT_MODE, value).apply()
+
+    var hideKeyboardOnEnter: Boolean
+        get() = prefs.getBoolean(KEY_HIDE_KEYBOARD_ON_ENTER, DEFAULT_HIDE_KEYBOARD_ON_ENTER)
+        set(value) = prefs.edit().putBoolean(KEY_HIDE_KEYBOARD_ON_ENTER, value).apply()
+
+    var autoExecuteSecondary: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_EXECUTE_SECONDARY, DEFAULT_AUTO_EXECUTE_SECONDARY)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_EXECUTE_SECONDARY, value).apply()
+
+    var showCwdInPrompt: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_CWD_IN_PROMPT, DEFAULT_SHOW_CWD_IN_PROMPT)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_CWD_IN_PROMPT, value).apply()
+
+    var showArrowKeys: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_ARROW_KEYS, DEFAULT_SHOW_ARROW_KEYS)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_ARROW_KEYS, value).apply()
+
+    var arrowKeysSize: Int
+        get() = prefs.getInt(KEY_ARROW_KEYS_SIZE, DEFAULT_ARROW_KEYS_SIZE)
+        set(value) = prefs.edit().putInt(KEY_ARROW_KEYS_SIZE, value).apply()
+
+    var swipeLeftCmd: String
+        get() = prefs.getString(KEY_SWIPE_LEFT_CMD, DEFAULT_SWIPE_LEFT_CMD) ?: DEFAULT_SWIPE_LEFT_CMD
+        set(value) = prefs.edit().putString(KEY_SWIPE_LEFT_CMD, value).apply()
+
+    var swipeRightCmd: String
+        get() = prefs.getString(KEY_SWIPE_RIGHT_CMD, DEFAULT_SWIPE_RIGHT_CMD) ?: DEFAULT_SWIPE_RIGHT_CMD
+        set(value) = prefs.edit().putString(KEY_SWIPE_RIGHT_CMD, value).apply()
+
+    var newsWebsite: String
+        get() = prefs.getString(KEY_NEWS_WEBSITE, DEFAULT_NEWS_WEBSITE) ?: DEFAULT_NEWS_WEBSITE
+        set(value) = prefs.edit().putString(KEY_NEWS_WEBSITE, value).apply()
+
+    var termuxCmdPath: String
+        get() = prefs.getString(KEY_TERMUX_CMD_PATH, DEFAULT_TERMUX_CMD_PATH) ?: DEFAULT_TERMUX_CMD_PATH
+        set(value) = prefs.edit().putString(KEY_TERMUX_CMD_PATH, value).apply()
+
+    var termuxCmdWorkDir: String
+        get() = prefs.getString(KEY_TERMUX_CMD_WORK_DIR, DEFAULT_TERMUX_CMD_WORK_DIR) ?: DEFAULT_TERMUX_CMD_WORK_DIR
+        set(value) = prefs.edit().putString(KEY_TERMUX_CMD_WORK_DIR, value).apply()
+
+    var termuxCmdBackground: Boolean
+        get() = prefs.getBoolean(KEY_TERMUX_CMD_BACKGROUND, DEFAULT_TERMUX_CMD_BACKGROUND)
+        set(value) = prefs.edit().putBoolean(KEY_TERMUX_CMD_BACKGROUND, value).apply()
+
+    var termuxCmdSessionAction: Int
+        get() = prefs.getInt(KEY_TERMUX_CMD_SESSION_ACTION, DEFAULT_TERMUX_CMD_SESSION_ACTION)
+        set(value) = prefs.edit().putInt(KEY_TERMUX_CMD_SESSION_ACTION, value.coerceIn(0, 3)).apply()
+
+    var appLockPswd: String
+        get() = prefs.getString(KEY_APP_LOCK_PSWD, DEFAULT_APP_LOCK_PSWD) ?: DEFAULT_APP_LOCK_PSWD
+        set(value) = prefs.edit().putString(KEY_APP_LOCK_PSWD, value).apply()
+
+    var locale: String
+        get() = prefs.getString(KEY_LOCALE, DEFAULT_LOCALE) ?: DEFAULT_LOCALE
+        set(value) = prefs.edit().putString(KEY_LOCALE, value).apply()
+
+    var disableBlinkingCursor: Boolean
+        get() = prefs.getBoolean(KEY_DISABLE_BLINKING_CURSOR, DEFAULT_DISABLE_BLINKING_CURSOR)
+        set(value) = prefs.edit().putBoolean(KEY_DISABLE_BLINKING_CURSOR, value).apply()
+
+    var numCommandsEntered: Long
+        get() = prefs.getLong(KEY_NUM_COMMANDS_ENTERED, DEFAULT_NUM_COMMANDS_ENTERED)
+        set(value) = prefs.edit().putLong(KEY_NUM_COMMANDS_ENTERED, value).apply()
+
+    var aiProvider: String
+        get() = prefs.getString(KEY_AI_PROVIDER, DEFAULT_AI_PROVIDER) ?: DEFAULT_AI_PROVIDER
+        set(value) = prefs.edit().putString(KEY_AI_PROVIDER, value).apply()
+
+    var aiModel: String
+        get() = prefs.getString(KEY_AI_MODEL, DEFAULT_AI_MODEL) ?: DEFAULT_AI_MODEL
+        set(value) = prefs.edit().putString(KEY_AI_MODEL, value).apply()
+
+    var aiBaseUrl: String
+        get() = prefs.getString(KEY_AI_BASE_URL, DEFAULT_AI_BASE_URL) ?: DEFAULT_AI_BASE_URL
+        set(value) = prefs.edit().putString(KEY_AI_BASE_URL, value).apply()
+
+    var initScriptEnabled: Boolean
+        get() = prefs.getBoolean(KEY_INIT_SCRIPT_ENABLED, DEFAULT_INIT_SCRIPT_ENABLED)
+        set(value) = prefs.edit().putBoolean(KEY_INIT_SCRIPT_ENABLED, value).apply()
+
+    var onboardingCompleted: Boolean
+        get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, DEFAULT_ONBOARDING_COMPLETED)
+        set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, value).apply()
+
+    var autoScrollOnOutput: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_SCROLL_ON_OUTPUT, DEFAULT_AUTO_SCROLL_ON_OUTPUT)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_SCROLL_ON_OUTPUT, value).apply()
+
+    var shiroPetCount: Int
+        get() = prefs.getInt(KEY_SHIRO_PET_COUNT, DEFAULT_SHIRO_PET_COUNT)
+        set(value) = prefs.edit().putInt(KEY_SHIRO_PET_COUNT, value.coerceAtLeast(0)).apply()
+
+    var snakeHighScore: Int
+        get() = prefs.getInt(KEY_SNAKE_HIGH_SCORE, DEFAULT_SNAKE_HIGH_SCORE)
+        set(value) = prefs.edit().putInt(KEY_SNAKE_HIGH_SCORE, value.coerceAtLeast(0)).apply()
+
+    fun incrementShiroPetCount(): Int {
+        val next = shiroPetCount + 1
+        shiroPetCount = next
+        return next
+    }
+
+    fun incrementNumOfCommandsEntered(): Long {
+        val next = numCommandsEntered + 1L
+        prefs.edit().putLong(KEY_NUM_COMMANDS_ENTERED, next).apply()
+        return next
+    }
+
+    fun getCustomThemeSlots(): List<String>? {
+        val raw = prefs.getString(KEY_CUSTOM_THEME_SLOTS, null) ?: return null
+        return try {
+            val array = JSONArray(raw)
+            if (array.length() != 8) return null
+            List(8) { index -> array.getString(index) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun setCustomThemeSlots(slots: List<String>) {
+        require(slots.size == 8) { "Custom theme must contain exactly 8 hex color slots" }
+        val array = JSONArray()
+        slots.forEach { array.put(it) }
+        prefs.edit().putString(KEY_CUSTOM_THEME_SLOTS, array.toString()).apply()
+    }
+
+    fun resetToDefaults() {
+        prefs.edit().clear().apply()
+    }
+
+    private fun openPrefsSafely(context: Context): SharedPreferences {
+        return try {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).also { sp ->
+                // Trigger synchronous XML parse so corrupt files are detected immediately.
+                sp.all
+            }
+        } catch (_: Exception) {
+            archiveCorruptPrefsFile(context)
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        }
+    }
+
+    private fun archiveCorruptPrefsFile(context: Context) {
+        try {
+            val dataDir = context.applicationInfo?.dataDir ?: return
+            val prefsFile = File(File(dataDir, "shared_prefs"), "$PREFS_NAME.xml")
+            if (prefsFile.exists()) {
+                val backupFile = File(prefsFile.parentFile, "$PREFS_NAME.corrupt.${System.currentTimeMillis()}.bak")
+                prefsFile.renameTo(backupFile)
+            }
+        } catch (_: Exception) {
+            // Best-effort cleanup if storage directory is unavailable in test runners.
+        }
+    }
+
+    companion object {
+        const val PREFS_NAME = "yantraSP"
+
+        const val KEY_THEME = "theme"
+        const val KEY_FONT = "font"
+        const val KEY_FONT_SIZE = "fontSize"
+        const val KEY_USERNAME = "username"
+        const val KEY_USER_NAME_PREFIX = "userNamePrefix"
+        const val KEY_FULL_SCREEN = "fullScreen"
+        const val KEY_DEFAULT_WALLPAPER = "defaultWallpaper"
+        const val KEY_USE_SYSTEM_WALLPAPER = "useSystemWallpaper"
+        const val KEY_INIT_CMD_LOG = "initCmdLog"
+        const val KEY_APP_SORT_MODE = "appSortMode"
+        const val KEY_HIDE_KEYBOARD_ON_ENTER = "hideKeyboardOnEnter"
+        const val KEY_AUTO_EXECUTE_SECONDARY = "autoExecuteSecondary"
+        const val KEY_SHOW_CWD_IN_PROMPT = "showCwdInPrompt"
+        const val KEY_SHOW_ARROW_KEYS = "showArrowKeys"
+        const val KEY_ARROW_KEYS_SIZE = "arrowKeysSize"
+        const val KEY_SWIPE_LEFT_CMD = "swipeLeftCmd"
+        const val KEY_SWIPE_RIGHT_CMD = "swipeRightCmd"
+        const val KEY_NEWS_WEBSITE = "newsWebsite"
+        const val KEY_TERMUX_CMD_PATH = "termuxCmdPath"
+        const val KEY_TERMUX_CMD_WORK_DIR = "termuxCmdWorkDir"
+        const val KEY_TERMUX_CMD_BACKGROUND = "termuxCmdBackground"
+        const val KEY_TERMUX_CMD_SESSION_ACTION = "termuxCmdSessionAction"
+        const val KEY_APP_LOCK_PSWD = "appLockPswd"
+        const val KEY_LOCALE = "locale"
+        const val KEY_DISABLE_BLINKING_CURSOR = "disableBlinkingCursor"
+        const val KEY_NUM_COMMANDS_ENTERED = "numCommandsEntered"
+        const val KEY_AI_PROVIDER = "aiProvider"
+        const val KEY_AI_MODEL = "aiModel"
+        const val KEY_AI_BASE_URL = "aiBaseUrl"
+        const val KEY_INIT_SCRIPT_ENABLED = "initScriptEnabled"
+        const val KEY_ONBOARDING_COMPLETED = "onboardingCompleted"
+        const val KEY_AUTO_SCROLL_ON_OUTPUT = "autoScrollOnOutput"
+        const val KEY_SHIRO_PET_COUNT = "shiroPetCount"
+        const val KEY_SNAKE_HIGH_SCORE = "snakeHighScore"
+        private const val KEY_CUSTOM_THEME_SLOTS = "customThemeSlotsJson"
+
+        const val DEFAULT_THEME = 0
+        const val DEFAULT_FONT = "Source Code Pro"
+        const val DEFAULT_FONT_SIZE = 16
+        const val DEFAULT_USERNAME = "shiro"
+        const val DEFAULT_USER_NAME_PREFIX = ""
+        const val DEFAULT_FULL_SCREEN = false
+        const val DEFAULT_DEFAULT_WALLPAPER = true
+        const val DEFAULT_USE_SYSTEM_WALLPAPER = false
+        const val DEFAULT_INIT_CMD_LOG = false
+        const val DEFAULT_APP_SORT_MODE = 0
+        const val DEFAULT_HIDE_KEYBOARD_ON_ENTER = false
+        const val DEFAULT_AUTO_EXECUTE_SECONDARY = false
+        const val DEFAULT_SHOW_CWD_IN_PROMPT = false
+        const val DEFAULT_SHOW_ARROW_KEYS = true
+        const val DEFAULT_ARROW_KEYS_SIZE = 42
+        const val DEFAULT_SWIPE_LEFT_CMD = ""
+        const val DEFAULT_SWIPE_RIGHT_CMD = ""
+        const val DEFAULT_NEWS_WEBSITE = "https://news.google.com/"
+        const val DEFAULT_TERMUX_CMD_PATH = "/data/data/com.termux/files/usr/bin/"
+        const val DEFAULT_TERMUX_CMD_WORK_DIR = "/data/data/com.termux/files/home/"
+        const val DEFAULT_TERMUX_CMD_BACKGROUND = false
+        const val DEFAULT_TERMUX_CMD_SESSION_ACTION = 0
+        const val DEFAULT_APP_LOCK_PSWD = ""
+        const val DEFAULT_LOCALE = "system"
+        const val DEFAULT_DISABLE_BLINKING_CURSOR = false
+        const val DEFAULT_NUM_COMMANDS_ENTERED = 0L
+        const val DEFAULT_AI_PROVIDER = "openai"
+        const val DEFAULT_AI_MODEL = ""
+        const val DEFAULT_AI_BASE_URL = ""
+        const val DEFAULT_INIT_SCRIPT_ENABLED = true
+        const val DEFAULT_ONBOARDING_COMPLETED = false
+        const val DEFAULT_AUTO_SCROLL_ON_OUTPUT = true
+        const val DEFAULT_SHIRO_PET_COUNT = 0
+        const val DEFAULT_SNAKE_HIGH_SCORE = 0
+    }
+}

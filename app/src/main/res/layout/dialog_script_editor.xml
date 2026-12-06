@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#121212"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Script Name ('init' runs on cold start)"
+        android:textColor="#B0BEC5"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/scriptNameInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="#1E1E1E"
+        android:hint="e.g. init or morning"
+        android:inputType="textNoSuggestions"
+        android:padding="10dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#78909C"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Lua Source (Sandboxed: shiro.print / shiro.exec)"
+        android:textColor="#B0BEC5"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/scriptSourceInput"
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_marginTop="4dp"
+        android:background="#1A1A1A"
+        android:fontFamily="monospace"
+        android:gravity="start|top"
+        android:hint="shiro.print('Shiro initialized')\nshiro.exec('battery -bar')"
+        android:inputType="textMultiLine|textNoSuggestions"
+        android:padding="10dp"
+        android:scrollbars="vertical"
+        android:textColor="#00E676"
+        android:textColorHint="#607D8B"
+        android:textSize="13sp" />
+
+</LinearLayout>

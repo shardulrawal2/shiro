@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wallpaper &amp; Background (SCR-08)"
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/wallpaperStatusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Choose a home-screen wallpaper or reset to solid Shiro theme canvas."
+        android:textColor="#B0BEC5"
+        android:textSize="14sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/pickImageBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:backgroundTint="#00E676"
+        android:text="Pick &amp; Crop Gallery Image"
+        android:textColor="#000000" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/randomWallpaperBtn"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Fetch Random Wallpaper"
+        android:textColor="#00E676"
+        app:strokeColor="#2A2A2A" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/useSystemWallpaperBtn"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Use Existing OS System Wallpaper"
+        android:textColor="#FFFFFF"
+        app:strokeColor="#2A2A2A" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/resetSolidBgBtn"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Reset to Solid Theme Canvas"
+        android:textColor="#B0BEC5"
+        app:strokeColor="#2A2A2A" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/closeWallpaperBtn"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/close"
+        android:textColor="#B0BEC5" />
+
+</LinearLayout>

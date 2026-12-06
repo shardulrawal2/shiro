@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Shiro</string>
+    <string name="theme_designer_title">Custom Theme Designer (SCR-04)</string>
+    <string name="font_picker_title">Font Picker &amp; Importer (SCR-06)</string>
+    <string name="primary_suggestions_title">Primary Suggestions (SCR-05)</string>
+    <string name="primary_suggestions_subtitle">Drag ≡ to reorder or toggle visibility</string>
+    <string name="add_suggestion_hint">Add command or alias token</string>
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="duplicate_suggestion_error">Token already exists</string>
+    <string name="import_custom_font">Import .ttf / .otf Font</string>
+    <string name="save_apply_theme">Save &amp; Apply Custom Theme</string>
+    <string name="reset_theme">Reset to Current Preset</string>
+    <string name="close">Close</string>
+    <string name="pick_color">Pick</string>
+    <string name="font_bundled_badge">Bundled (Sync)</string>
+    <string name="font_google_badge">Google Fonts</string>
+    <string name="font_custom_badge">Imported</string>
+    <string name="invalid_hex_error">Invalid hex (#RRGGBB or #AARRGGBB)</string>
+    <string name="font_import_success">Imported font: %1$s</string>
+    <string name="font_import_error">Unable to import font. Select a valid .ttf or .otf file.</string>
+    <string name="history_up_desc">Previous command</string>
+    <string name="history_down_desc">Next command</string>
+    <string name="shiro_menu_title">Shiro CLI Menu</string>
+    <string name="accessibility_service_description">Allows Shiro CLI Launcher to lock your device screen on double-tap or via the lock command. Reads zero screen content.</string>
+</resources>
