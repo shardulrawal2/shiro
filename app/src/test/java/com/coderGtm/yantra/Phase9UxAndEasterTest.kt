@@ -36,6 +36,13 @@ import com.coderGtm.yantra.terminal.ConsoleBuffer
 import com.coderGtm.yantra.terminal.ConsoleLineType
 import com.coderGtm.yantra.terminal.SuggestionEngine
 import com.coderGtm.yantra.theme.ThemeRegistry
+import com.coderGtm.yantra.ui.matrix.MatrixTakeoverView
+import com.coderGtm.yantra.ui.shiro.ShiroLiveStageView
+import com.coderGtm.yantra.ui.theme.ThemeBrowserDialogFragment
+import android.graphics.Color
+import android.graphics.Typeface
+import android.view.MotionEvent
+import androidx.core.content.res.ResourcesCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -109,13 +116,15 @@ class Phase9UxAndEasterTest {
             lastTypoSuggestions = suggestions
         }
 
-        override fun openShiroCompanion(mode: String) { hostEvents.add("shiro:$mode") }
+        override fun playShiroStage(mode: String, petCount: Int, speechLine: String) {
+            hostEvents.add("shiro:$mode")
+        }
         override fun openArcadeHub() { hostEvents.add("arcade:hub") }
         override fun openSnakeGame() { hostEvents.add("arcade:snake") }
         override fun open2048Game() { hostEvents.add("arcade:2048") }
         override fun openWordleGame() { hostEvents.add("arcade:wordle") }
         override fun openTttGame() { hostEvents.add("arcade:ttt") }
-        override fun openMatrixOverlay() { hostEvents.add("matrix") }
+        override fun startMatrixTakeover() { hostEvents.add("matrix") }
         override fun openZenOverlay(minutes: Int, taskName: String) { hostEvents.add("zen:$minutes:$taskName") }
         override fun openGravityChaos() { hostEvents.add("secret:gravity") }
         override fun openBlackHoleOverlay() { hostEvents.add("secret:blackhole") }
@@ -272,11 +281,11 @@ class Phase9UxAndEasterTest {
     }
 
     @Test
-    fun `animated shiro companion sudo and vibe presets work without ascii dogs`() = runBlocking {
+    fun `animated shiro stage sudo and vibe presets work without ascii dogs`() = runBlocking {
         val c = ctx()
         val greet = dispatcher.dispatch("shiro", c)!!
         assertEquals(0, greet.exitCode)
-        assertTrue(hostEvents.contains("shiro:greet"))
+        assertTrue(hostEvents.contains("shiro:woof"))
         assertFalse(greet.lines.any { it.text.contains("/ \\__") })
 
         fakeClockMs += 500L
@@ -286,8 +295,18 @@ class Phase9UxAndEasterTest {
 
         fakeClockMs += 500L
         val cotton = dispatcher.dispatch("cottonball", c)!!
-        assertTrue(cotton.lines.first().text.contains("Cotton Candy"))
+        assertTrue(cotton.lines.first().text.contains("WATAGASHI"))
         assertTrue(hostEvents.contains("shiro:cottonball"))
+
+        fakeClockMs += 500L
+        val walk = dispatcher.dispatch("walk", c)!!
+        assertEquals(0, walk.exitCode)
+        assertTrue(hostEvents.contains("shiro:walk"))
+
+        fakeClockMs += 500L
+        val matrix = dispatcher.dispatch("matrix", c)!!
+        assertEquals(0, matrix.exitCode)
+        assertTrue(hostEvents.contains("matrix"))
 
         fakeClockMs += 500L
         val sudo = dispatcher.dispatch("sudo rm -rf /", c)!!
@@ -414,8 +433,9 @@ class Phase9UxAndEasterTest {
             assertEquals("Expected secret '$secret' to execute cleanly", 0, out.exitCode)
         }
 
-        // 3. Konami activates Golden Shiro palette + crown prefix
+        // 3. Konami activates Golden Shiro palette + crown prefix and cleanly toggles off
         assertEquals(ThemeRegistry.SECRET_GOLDEN_SHIRO_ID, prefs.theme)
+        assertTrue(prefs.isKonamiActive)
         assertTrue(prefs.userNamePrefix.contains("\u265B"))
         val resolvedGold = ThemeRegistry.resolveActivePalette(prefs, validateWithAndroidColor = false)
         assertEquals("Golden Shiro", resolvedGold.palette.name)
@@ -425,5 +445,133 @@ class Phase9UxAndEasterTest {
                 listOf("secret:gravity", "secret:blackhole", "secret:overclock", "secret:party", "secret:nuke", "secret:konami"),
             ),
         )
+    }
+
+    @Test
+    fun `konami toggles reversibly and manual theme switch auto clears crown prefix`() = runBlocking {
+        val c = ctx()
+        prefs.theme = 7 // Dracula
+        prefs.userNamePrefix = "[dev] "
+
+        // Toggle ON
+        val onRes = dispatcher.dispatch("konami", c)!!
+        assertEquals(0, onRes.exitCode)
+        assertEquals(ThemeRegistry.SECRET_GOLDEN_SHIRO_ID, prefs.theme)
+        assertTrue(prefs.isKonamiActive)
+        assertEquals(7, prefs.preKonamiThemeId)
+        assertEquals("[dev] ", prefs.preKonamiPrefix)
+        assertTrue(prefs.userNamePrefix.contains("\u265B"))
+
+        // Second `konami` toggles OFF and restores prior theme + prefix
+        fakeClockMs += 500L
+        val offRes = dispatcher.dispatch("konami", c)!!
+        assertEquals(0, offRes.exitCode)
+        assertFalse(prefs.isKonamiActive)
+        assertEquals(7, prefs.theme)
+        assertEquals("[dev] ", prefs.userNamePrefix)
+
+        // Toggle ON again, then switch theme manually -> auto-restores prefix & clears flag
+        fakeClockMs += 500L
+        dispatcher.dispatch("konami", c)
+        assertTrue(prefs.isKonamiActive)
+        prefs.theme = 29 // Shiro Signature
+        assertFalse(prefs.isKonamiActive)
+        assertEquals(29, prefs.theme)
+        assertEquals("[dev] ", prefs.userNamePrefix)
+    }
+
+    @Test
+    fun `in place matrix takeover stages progress from scramble to 3-wave gushed flood`() {
+        val view = MatrixTakeoverView(context)
+        val lines = listOf(
+            MatrixTakeoverView.SnapshotLine("$ shiro> ls", 24f, 100f, 32f, Color.WHITE, Typeface.MONOSPACE),
+            MatrixTakeoverView.SnapshotLine("notes.md  apps/", 24f, 150f, 32f, Color.CYAN, Typeface.MONOSPACE),
+        )
+        view.layout(0, 0, 1080, 1920)
+        view.startTakeover(lines, isStaticMode = false)
+
+        assertEquals(MatrixTakeoverView.TakeoverStage.SCRAMBLE, view.currentStage)
+        assertTrue(view.snapshotCellCount > 10)
+        assertEquals(MatrixTakeoverView.TakeoverStage.SCRAMBLE, MatrixTakeoverView.stageForElapsedMs(200L))
+        assertEquals(MatrixTakeoverView.TakeoverStage.BREAKAWAY, MatrixTakeoverView.stageForElapsedMs(450L))
+        assertEquals(MatrixTakeoverView.TakeoverStage.GUSHED_FLOOD, MatrixTakeoverView.stageForElapsedMs(900L))
+
+        view.advanceFrame(view.startTimeMs + 450L, 0.016f)
+        assertEquals(MatrixTakeoverView.TakeoverStage.BREAKAWAY, view.currentStage)
+
+        view.advanceFrame(view.startTimeMs + 950L, 0.016f)
+        assertEquals(MatrixTakeoverView.TakeoverStage.GUSHED_FLOOD, view.currentStage)
+        assertEquals(7, view.waveSpawnMask)
+        assertEquals(102, view.activeFloodColumnsCount)
+
+        view.stopTakeover()
+        assertEquals(MatrixTakeoverView.TakeoverStage.IDLE, view.currentStage)
+        assertEquals(0, view.activeFloodColumnsCount)
+    }
+
+    @Test
+    fun `shiro live stage runs top-left touch passthrough choreography and real dog ogg resources exist`() {
+        val stage = ShiroLiveStageView(context)
+        stage.layout(0, 0, 1080, 1920)
+        val ev = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 120f, 120f, 0)
+        assertFalse(stage.onTouchEvent(ev))
+        ev.recycle()
+
+        stage.triggerInteraction(
+            mode = ShiroLiveStageView.InteractionMode.PET,
+            perchCx = 60f,
+            perchCy = 60f,
+            perchSizePx = 100f,
+            petCount = 3,
+        )
+        assertTrue(stage.isChoreographing)
+        assertEquals(ShiroLiveStageView.InteractionMode.PET, stage.activeMode)
+        assertTrue(stage.lastPillMessage.contains("Pets: 3"))
+        stage.stepStage(0.4f)
+        assertTrue(stage.isChoreographing)
+        stage.cancelChoreography(notifyComplete = false)
+        assertFalse(stage.isChoreographing)
+        assertEquals(ShiroLiveStageView.InteractionMode.IDLE, stage.activeMode)
+
+        // Real CC0 dog audio assets
+        listOf(R.raw.shiro_bark, R.raw.shiro_happy).forEach { rawId ->
+            val bytes = context.resources.openRawResource(rawId).use { it.readBytes() }
+            assertTrue("Expected real OGG stream > 4KB for $rawId", bytes.size > 4096)
+            assertEquals("OggS", String(bytes.copyOfRange(0, 4), Charsets.US_ASCII))
+        }
+
+        // Bundled Inter & Source Code Pro font resources load cleanly
+        listOf(
+            R.font.inter_regular,
+            R.font.inter_medium,
+            R.font.inter_semibold,
+            R.font.inter_bold,
+            R.font.source_code_pro,
+        ).forEach { fontId ->
+            assertTrue(ResourcesCompat.getFont(context, fontId) != null)
+        }
+    }
+
+    @Test
+    fun `main activity docks top-left shiro perch and flagship modals inflate cleanly`() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        assertEquals(android.view.View.VISIBLE, activity.findViewById<android.view.View>(R.id.shiroCornerPerch).visibility)
+        assertEquals(android.view.View.GONE, activity.findViewById<android.view.View>(R.id.matrixTakeoverLayer).visibility)
+        assertTrue(activity.findViewById<android.view.View>(R.id.shiroLiveStage) != null)
+        assertFalse(ThemeRegistry.PRESETS.isEmpty())
+
+        val dialogs = listOf(
+            ThemeBrowserDialogFragment(),
+            com.coderGtm.yantra.ui.theme.ThemeDesignerDialogFragment(),
+            com.coderGtm.yantra.ui.font.FontPickerDialogFragment(),
+            com.coderGtm.yantra.ui.suggestions.PrimarySuggestionsDialogFragment(),
+            com.coderGtm.yantra.arcade.ArcadeHubDialogFragment(),
+            com.coderGtm.yantra.secret.OverclockDeckDialogFragment(),
+        )
+        dialogs.forEachIndexed { idx, dlg ->
+            dlg.showNow(activity.supportFragmentManager, "test_dlg_$idx")
+            assertTrue(dlg.view != null)
+            dlg.dismissNow()
+        }
     }
 }

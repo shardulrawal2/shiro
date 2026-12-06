@@ -1,74 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/guptRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0E0E0E"
+    android:background="@color/shiro_bg_canvas"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#161616"
+        android:background="@color/shiro_bg_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:padding="10dp">
 
-        <ImageButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/guptBackBtn"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
-            android:src="@android:drawable/ic_media_previous"
-            app:tint="#FFFFFF" />
+            style="@style/Widget.Shiro.SecondaryPillButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/back" />
 
         <EditText
             android:id="@+id/guptUrlInput"
+            style="@style/Widget.Shiro.InputField"
             android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
             android:layout_weight="1"
-            android:background="#222222"
-            android:hint="Search DuckDuckGo or https://..."
+            android:fontFamily="@font/source_code_pro"
+            android:hint="@string/gupt_url_hint"
             android:imeOptions="actionGo"
+            android:importantForAutofill="no"
             android:inputType="textUri|textNoSuggestions"
-            android:paddingHorizontal="10dp"
+            android:minHeight="40dp"
+            android:paddingVertical="8dp"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C"
             android:textSize="13sp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/guptWipeExitBtn"
-            style="?android:attr/borderlessButtonStyle"
+            style="@style/Widget.Shiro.SecondaryPillButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="10dp"
-            android:text="WIPE"
-            android:textColor="#FF5252"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/gupt_wipe"
+            android:textColor="@color/shiro_accent_coral" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/guptStatusBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#121212"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="4dp"
-        android:text="G.U.P.T. Ephemeral Mode — No cookies, history, or disk cache"
-        android:textColor="#00E676"
+        android:background="@color/shiro_bg_card"
+        android:fontFamily="@font/inter_medium"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp"
+        android:text="@string/gupt_incognito_banner"
+        android:textColor="@color/shiro_accent_green"
         android:textSize="11sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@drawable/bg_shiro_divider" />
 
     <WebView
         android:id="@+id/guptWebView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
-
 </LinearLayout>

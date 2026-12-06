@@ -1,142 +1,189 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="#121212"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:id="@+id/designerTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/theme_designer_title"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold" />
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="16dp">
 
     <LinearLayout
-        android:id="@+id/livePreviewCard"
+        android:id="@+id/themeDesignerShell"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_shiro_modal_shell"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="20dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_shiro_handle" />
 
         <TextView
-            android:id="@+id/previewHeader"
+            android:id="@+id/designerTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="--- Shiro Live Theme Preview ---"
-            android:textSize="12sp" />
+            android:text="@string/theme_designer_title"
+            android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
 
         <TextView
-            android:id="@+id/previewCommand"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="$shiro> theme -1"
-            android:textSize="13sp" />
+            android:layout_marginTop="2dp"
+            android:text="Customize all 8 live ANSI/terminal color channels."
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
 
-        <TextView
-            android:id="@+id/previewStdout"
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Normal stdout output"
-            android:textSize="13sp" />
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            android:fadeScrollbars="false">
 
-        <TextView
-            android:id="@+id/previewSuccess"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Success: Palette valid"
-            android:textSize="13sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/previewError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Error: Sample alert text"
-            android:textSize="13sp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="LIVE TERMINAL PREVIEW"
+                    android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+                <LinearLayout
+                    android:id="@+id/livePreviewCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_shiro_card"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/previewHeader"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/source_code_pro"
+                        android:text="=== Live Theme Preview (theme -1) ==="
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/previewCommand"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:text="$ yantra&gt; help theme"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/previewStdout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:text="Mode 4 stdout • readable terminal text"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/previewSuccess"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:text="[ok] Mode 6 success banner"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/previewError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:text="[err] Mode 5 error highlight"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/previewPrompt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/source_code_pro"
+                            android:text="$shiro&gt; _"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/previewSuggestionChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:fontFamily="@font/source_code_pro"
+                            android:text="[apps] [help]"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="8 COLOR CHANNELS"
+                    android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+                <LinearLayout
+                    android:id="@+id/slotsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/previewPrompt"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/resetBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$shiro> "
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:text="@string/reset_base" />
 
-            <TextView
-                android:id="@+id/previewSuggestionChip"
+            <Space
+                android:layout_width="8dp"
+                android:layout_height="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cancelBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="LAUNCH   HELP   THEMES"
-                android:textSize="12sp" />
+                android:text="@string/cancel" />
+
+            <Space
+                android:layout_width="8dp"
+                android:layout_height="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saveApplyBtn"
+                style="@style/Widget.Shiro.PrimaryButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/save_apply" />
         </LinearLayout>
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="10dp"
-        android:background="#2A2A2A" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_marginTop="8dp">
-
-        <LinearLayout
-            android:id="@+id/slotsContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </ScrollView>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="8dp"
-        android:background="#2A2A2A" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="end"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/resetBtn"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/reset_theme"
-            android:textColor="#B0BEC5" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cancelBtn"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/close"
-            android:textColor="#B0BEC5" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/saveApplyBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#00E676"
-            android:text="@string/save_apply_theme"
-            android:textColor="#000000" />
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

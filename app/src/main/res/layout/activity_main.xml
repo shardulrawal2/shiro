@@ -24,7 +24,7 @@
         android:clipToPadding="false"
         android:overScrollMode="never"
         android:paddingHorizontal="14dp"
-        android:paddingTop="10dp"
+        android:paddingTop="52dp"
         android:paddingBottom="2dp"
         app:layout_constrainedHeight="true"
         app:layout_constraintBottom_toTopOf="@id/promptRow"
@@ -33,6 +33,18 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.0"
         app:layout_constraintVertical_chainStyle="packed" />
+
+    <!-- Top-left docked live Shiro corner perch -->
+    <com.coderGtm.yantra.ui.shiro.ShiroPuppyView
+        android:id="@+id/shiroCornerPerch"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="6dp"
+        android:contentDescription="Shiro companion corner perch"
+        android:elevation="20dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/promptRow"
@@ -156,5 +168,81 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Touch-passthrough full-screen live Shiro animation stage -->
+    <com.coderGtm.yantra.ui.shiro.ShiroLiveStageView
+        android:id="@+id/shiroLiveStage"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clickable="false"
+        android:elevation="28dp"
+        android:focusable="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- In-place 3-stage Matrix cipher hijack overlay (hidden until `matrix` command) -->
+    <FrameLayout
+        android:id="@+id/matrixTakeoverLayer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clickable="true"
+        android:elevation="32dp"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.coderGtm.yantra.ui.matrix.MatrixTakeoverView
+            android:id="@+id/matrixTakeoverView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/matrixPillBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:alpha="0"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="10dp">
+
+            <TextView
+                android:id="@+id/matrixSoundPill"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:background="#B310141C"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="Sound: ON"
+                android:textColor="#00FF41"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/matrixExitPill"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="#B310141C"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="Exit"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

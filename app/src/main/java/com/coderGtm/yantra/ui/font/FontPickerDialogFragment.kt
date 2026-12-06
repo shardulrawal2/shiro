@@ -1,6 +1,8 @@
 package com.coderGtm.yantra.ui.font
 
 import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -60,8 +62,16 @@ class FontPickerDialogFragment : DialogFragment() {
         }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        setStyle(STYLE_NORMAL, R.style.Theme_Yantra_Dialog)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
         return super.onCreateDialog(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
     }
 
     override fun onCreateView(
@@ -76,7 +86,7 @@ class FontPickerDialogFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefs = (requireActivity().application as YantraApplication).prefs
-        DialogThemeStyler.applyDarkDialogContainer(binding.root)
+        DialogThemeStyler.applyDarkDialogContainer(binding.fontPickerShell)
 
         adapter = FontListAdapter(
             isActive = { option -> option.name.equals(prefs.font, ignoreCase = true) },

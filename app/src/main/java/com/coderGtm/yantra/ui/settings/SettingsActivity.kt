@@ -11,12 +11,16 @@ import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.apps.AppRepository
 import com.coderGtm.yantra.commands.core.AppLockGate
 import com.coderGtm.yantra.databinding.ActivitySettingsBinding
+import com.coderGtm.yantra.prefs.YantraPrefs
+import com.coderGtm.yantra.theme.ThemeRegistry
+import com.coderGtm.yantra.ui.DialogThemeStyler
 import com.coderGtm.yantra.ui.ai.AiConfigDialogFragment
 import com.coderGtm.yantra.ui.backup.BackupDialogFragment
 import com.coderGtm.yantra.ui.font.FontPickerDialogFragment
 import com.coderGtm.yantra.ui.onboarding.OnboardingActivity
 import com.coderGtm.yantra.ui.permissions.PermissionsActivity
 import com.coderGtm.yantra.ui.theme.ThemeBrowserDialogFragment
+import com.coderGtm.yantra.ui.theme.ThemeDesignerDialogFragment
 import com.coderGtm.yantra.ui.wallpaper.WallpaperCropActivity
 
 /**
@@ -25,6 +29,7 @@ import com.coderGtm.yantra.ui.wallpaper.WallpaperCropActivity
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
+    private lateinit var prefs: YantraPrefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,12 +42,27 @@ class SettingsActivity : AppCompatActivity() {
             insets
         }
 
-        val prefs = (application as YantraApplication).prefs
+        prefs = (application as YantraApplication).prefs
+
+        listOf(
+            binding.settingsShowCwdCheck,
+            binding.settingsEinkCheck,
+            binding.settingsFullscreenCheck,
+            binding.settingsShowShiroCornerCheck,
+            binding.settingsRecencySortCheck,
+            binding.settingsHideKeyboardCheck,
+            binding.settingsAutoScrollCheck,
+            binding.settingsAutoExecCheck,
+            binding.settingsArrowKeysCheck,
+            binding.settingsInitEnabledCheck,
+        ).forEach { DialogThemeStyler.styleSwitch(it) }
+
         binding.settingsUsernameInput.setText(prefs.username)
         binding.settingsFontSizeInput.setText(prefs.fontSize.toString())
         binding.settingsFullscreenCheck.isChecked = prefs.fullScreen
         binding.settingsShowCwdCheck.isChecked = prefs.showCwdInPrompt
         binding.settingsEinkCheck.isChecked = prefs.disableBlinkingCursor
+        binding.settingsShowShiroCornerCheck.isChecked = prefs.showShiroCorner
         binding.settingsRecencySortCheck.isChecked = prefs.appSortMode == AppRepository.SORT_RECENCY
         binding.settingsHideKeyboardCheck.isChecked = prefs.hideKeyboardOnEnter
         binding.settingsAutoScrollCheck.isChecked = prefs.autoScrollOnOutput
@@ -52,6 +72,36 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsSwipeRightInput.setText(prefs.swipeRightCmd)
         binding.settingsNewsInput.setText(prefs.newsWebsite)
         binding.settingsInitEnabledCheck.isChecked = prefs.initScriptEnabled
+        refreshLiveBadges()
+
+        supportFragmentManager.setFragmentResultListener(ThemeDesignerDialogFragment.RESULT_KEY, this) { _, _ ->
+            refreshLiveBadges()
+        }
+        supportFragmentManager.setFragmentResultListener(FontPickerDialogFragment.RESULT_KEY, this) { _, _ ->
+            refreshLiveBadges()
+        }
+
+        binding.settingsLocaleBtn.setOnClickListener {
+            val locales = listOf("en-US", "en-GB", "ja-JP", "de-DE", "fr-FR", "es-ES", "hi-IN")
+            val rows = locales.map { code ->
+                DialogThemeStyler.ChooserRow(
+                    title = code,
+                    badge = if (code.equals(prefs.locale, ignoreCase = true)) "ACTIVE" else null,
+                )
+            }
+            DialogThemeStyler.showActionChooserModal(
+                context = this,
+                title = "Command & Weather Locale",
+                subtitle = "Applied to weather summaries and regional formatting.",
+                rows = rows,
+                onSelected = { idx ->
+                    prefs.locale = locales[idx]
+                    refreshLiveBadges()
+                },
+            )
+        }
+
+        binding.settingsCancelBtn.setOnClickListener { finish() }
 
         binding.settingsSaveBtn.setOnClickListener {
             prefs.username = binding.settingsUsernameInput.text?.toString().orEmpty().trim().ifEmpty { "shiro" }
@@ -59,6 +109,7 @@ class SettingsActivity : AppCompatActivity() {
             prefs.fullScreen = binding.settingsFullscreenCheck.isChecked
             prefs.showCwdInPrompt = binding.settingsShowCwdCheck.isChecked
             prefs.disableBlinkingCursor = binding.settingsEinkCheck.isChecked
+            prefs.showShiroCorner = binding.settingsShowShiroCornerCheck.isChecked
             prefs.appSortMode = if (binding.settingsRecencySortCheck.isChecked) {
                 AppRepository.SORT_RECENCY
             } else {
@@ -103,6 +154,20 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsOnboardingBtn.setOnClickListener {
             startActivity(OnboardingActivity.createIntent(this))
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshLiveBadges()
+    }
+
+    private fun refreshLiveBadges() {
+        val theme = ThemeRegistry.findById(prefs.theme)
+        binding.settingsThemeBadge.text = if (theme != null) "#${theme.id} ${theme.name}" else "Custom"
+        binding.settingsFontBadge.text = prefs.font
+        binding.settingsWallpaperBadge.text = if (prefs.useSystemWallpaper && !prefs.defaultWallpaper) "System" else "Solid"
+        binding.settingsAiBadge.text = prefs.aiProvider
+        binding.settingsLocaleBadge.text = prefs.locale
     }
 
     companion object {

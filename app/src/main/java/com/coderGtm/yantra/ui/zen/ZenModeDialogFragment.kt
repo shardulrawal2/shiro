@@ -29,6 +29,7 @@ import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.audio.ShiroSoundEngine
 import com.coderGtm.yantra.databinding.DialogZenModeBinding
 import com.coderGtm.yantra.theme.ThemeRegistry
+import com.coderGtm.yantra.ui.DialogThemeStyler
 import java.util.Locale
 import kotlin.math.sin
 
@@ -352,7 +353,8 @@ class ZenTimerHaloView @JvmOverloads constructor(
     private val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = Typeface.create(DialogThemeStyler.monoFont(context), Typeface.BOLD)
+        fontFeatureSettings = "tnum"
     }
     private val workRect = RectF()
 

@@ -1,55 +1,151 @@
 <resources>
     <style name="Theme.Yantra" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowBackground">@color/shiro_bg_canvas</item>
+        <item name="android:statusBarColor">@color/shiro_bg_canvas</item>
+        <item name="android:navigationBarColor">@color/shiro_bg_canvas</item>
         <item name="android:windowShowWallpaper">true</item>
-        <item name="colorPrimary">#00E676</item>
-        <item name="colorOnPrimary">#000000</item>
-        <item name="colorSurface">#121212</item>
-        <item name="colorOnSurface">#FFFFFF</item>
-        <item name="colorSurfaceVariant">#1E1E1E</item>
-        <item name="colorOnSurfaceVariant">#B0BEC5</item>
-        <item name="colorOutline">#2A2A2A</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="colorPrimary">@color/shiro_accent_blue</item>
+        <item name="colorOnPrimary">@color/shiro_bg_canvas</item>
+        <item name="colorSurface">@color/shiro_bg_surface</item>
+        <item name="colorOnSurface">@color/shiro_text_title</item>
+        <item name="colorSurfaceVariant">@color/shiro_bg_card</item>
+        <item name="colorOnSurfaceVariant">@color/shiro_text_secondary</item>
+        <item name="colorOutline">@color/shiro_stroke_hairline</item>
+        <item name="colorSecondaryContainer">@color/shiro_bg_elevated_pill</item>
+        <item name="colorOnSecondaryContainer">@color/shiro_text_primary</item>
+        <item name="colorControlHighlight">#1F4FC3F7</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Shiro.AlertDialog</item>
     </style>
 
     <style name="Theme.Yantra.Dialog" parent="Theme.Material3.Dark.Dialog">
         <item name="android:windowMinWidthMajor">92%</item>
         <item name="android:windowMinWidthMinor">92%</item>
-        <item name="android:windowBackground">@drawable/bg_shiro_dialog</item>
-        <item name="colorSurface">#121212</item>
-        <item name="colorOnSurface">#FFFFFF</item>
-        <item name="colorSurfaceContainerHigh">#121212</item>
-        <item name="colorPrimary">#00E676</item>
-        <item name="colorOnPrimary">#000000</item>
-        <item name="colorOnSurfaceVariant">#B0BEC5</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#B0BEC5</item>
-        <item name="android:editTextColor">#FFFFFF</item>
-        <item name="android:textColorHint">#B0BEC5</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="colorSurface">@color/shiro_bg_surface</item>
+        <item name="colorOnSurface">@color/shiro_text_title</item>
+        <item name="colorSurfaceContainerHigh">@color/shiro_bg_surface</item>
+        <item name="colorPrimary">@color/shiro_accent_blue</item>
+        <item name="colorOnPrimary">@color/shiro_bg_canvas</item>
+        <item name="colorOnSurfaceVariant">@color/shiro_text_secondary</item>
+        <item name="colorSecondaryContainer">@color/shiro_bg_elevated_pill</item>
+        <item name="colorOnSecondaryContainer">@color/shiro_text_primary</item>
+        <item name="colorControlHighlight">#1F4FC3F7</item>
+        <item name="android:textColorPrimary">@color/shiro_text_title</item>
+        <item name="android:textColorSecondary">@color/shiro_text_secondary</item>
+        <item name="android:editTextColor">@color/shiro_text_primary</item>
+        <item name="android:textColorHint">@color/shiro_text_secondary</item>
     </style>
 
     <style name="ThemeOverlay.Shiro.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">#121212</item>
-        <item name="colorSurfaceContainerHigh">#121212</item>
-        <item name="colorOnSurface">#FFFFFF</item>
-        <item name="colorOnSurfaceVariant">#B0BEC5</item>
-        <item name="colorPrimary">#00E676</item>
-        <item name="colorOnPrimary">#000000</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#B0BEC5</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="colorSurface">@color/shiro_bg_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/shiro_bg_surface</item>
+        <item name="colorOnSurface">@color/shiro_text_title</item>
+        <item name="colorOnSurfaceVariant">@color/shiro_text_secondary</item>
+        <item name="colorPrimary">@color/shiro_accent_blue</item>
+        <item name="colorOnPrimary">@color/shiro_bg_canvas</item>
+        <item name="colorSecondaryContainer">@color/shiro_bg_elevated_pill</item>
+        <item name="colorControlHighlight">#1F4FC3F7</item>
+        <item name="android:textColorPrimary">@color/shiro_text_title</item>
+        <item name="android:textColorSecondary">@color/shiro_text_secondary</item>
     </style>
 
     <style name="Theme.Shiro.FullScreenDialog" parent="Theme.Material3.Dark.Dialog">
         <item name="android:windowIsFloating">false</item>
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowFullscreen">false</item>
-        <item name="colorPrimary">#00E676</item>
-        <item name="colorOnPrimary">#000000</item>
-        <item name="colorSurface">#121212</item>
-        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="android:windowBackground">@color/shiro_bg_canvas</item>
+        <item name="android:statusBarColor">@color/shiro_bg_canvas</item>
+        <item name="android:navigationBarColor">@color/shiro_bg_canvas</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="colorPrimary">@color/shiro_accent_blue</item>
+        <item name="colorOnPrimary">@color/shiro_bg_canvas</item>
+        <item name="colorSurface">@color/shiro_bg_surface</item>
+        <item name="colorOnSurface">@color/shiro_text_title</item>
+        <item name="colorControlHighlight">#1F4FC3F7</item>
+    </style>
+
+    <!-- Shiro Design System Typography & Buttons -->
+    <style name="TextAppearance.Shiro.ModalTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/shiro_text_title</item>
+    </style>
+
+    <style name="TextAppearance.Shiro.SectionHeader" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/shiro_text_micro</item>
+    </style>
+
+    <style name="TextAppearance.Shiro.RowTitle" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/shiro_text_primary</item>
+    </style>
+
+    <style name="TextAppearance.Shiro.RowSubtitle" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">@color/shiro_text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.Shiro.CodeBadge" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/source_code_pro</item>
+        <item name="fontFamily">@font/source_code_pro</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/shiro_accent_blue</item>
+    </style>
+
+    <style name="Widget.Shiro.PrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/shiro_accent_blue</item>
+        <item name="android:textColor">@color/shiro_bg_canvas</item>
+        <item name="rippleColor">#33080A0F</item>
+    </style>
+
+    <style name="Widget.Shiro.SecondaryPillButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">999dp</item>
+        <item name="backgroundTint">@color/shiro_bg_elevated_pill</item>
+        <item name="strokeColor">@color/shiro_stroke_hairline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/shiro_text_primary</item>
+        <item name="rippleColor">#224FC3F7</item>
+    </style>
+
+    <style name="Widget.Shiro.InputField" parent="Widget.AppCompat.EditText">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:background">@drawable/bg_shiro_input</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">11dp</item>
+        <item name="android:paddingBottom">11dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/shiro_text_primary</item>
+        <item name="android:textColorHint">@color/shiro_text_secondary</item>
     </style>
 </resources>

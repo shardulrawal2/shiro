@@ -3,7 +3,9 @@
     android:id="@+id/permissionsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212">
+    android:background="@color/shiro_bg_canvas"
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,67 +16,99 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Permissions &amp; Screen Lock (SCR-12)"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/inter_semibold"
+            android:letterSpacing="-0.02"
+            android:text="@string/permissions_title"
+            android:textColor="@color/shiro_text_title"
+            android:textSize="24sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Audit runtime grants, Accessibility screen lock, Usage stats &amp; Zen DND."
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="LIVE AUDIT STATUS"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
         <TextView
             android:id="@+id/permissionsSummaryText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#1A1A1A"
-            android:fontFamily="monospace"
-            android:padding="14dp"
-            android:textColor="#CFD8DC"
-            android:textSize="13sp" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:fontFamily="@font/source_code_pro"
+            android:lineSpacingExtra="4dp"
+            android:padding="16dp"
+            android:textColor="@color/shiro_text_primary"
+            android:textSize="12sp" />
 
-        <Button
-            android:id="@+id/permRuntimeBtn"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="#00E676"
-            android:text="Request Runtime Permissions (Contacts, GPS, Camera)"
-            android:textColor="#000000"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:text="SYSTEM PERMISSION GATES"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
-        <Button
-            android:id="@+id/permAccessibilityBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Enable Shiro Screen Lock (Accessibility Settings)"
-            android:textColor="#FFFFFF" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <Button
-            android:id="@+id/permUsageAccessBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Grant Usage Access (screentime command)"
-            android:textColor="#FFFFFF" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/permRuntimeBtn"
+                style="@style/Widget.Shiro.PrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Request Runtime Permissions" />
 
-        <Button
-            android:id="@+id/permDefaultHomeBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Default Home Launcher Settings"
-            android:textColor="#FFFFFF" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/permAccessibilityBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Enable Accessibility Service (lock cmd)" />
 
-        <Button
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/permUsageAccessBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Enable Usage Access (recent / appstats)" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/permDndBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Grant Zen DND Policy Access" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/permDefaultHomeBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/set_default_launcher" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/permCloseBtn"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Shiro.SecondaryPillButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/close"
-            android:textColor="#B0BEC5" />
-
+            android:layout_marginTop="20dp"
+            android:text="@string/close" />
     </LinearLayout>
 </ScrollView>

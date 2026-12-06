@@ -2,6 +2,8 @@ package com.coderGtm.yantra.ui.suggestions
 
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -38,8 +40,16 @@ class PrimarySuggestionsDialogFragment : DialogFragment() {
     private lateinit var touchHelper: ItemTouchHelper
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        setStyle(STYLE_NORMAL, R.style.Theme_Yantra_Dialog)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
         return super.onCreateDialog(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
     }
 
     override fun onCreateView(
@@ -53,7 +63,7 @@ class PrimarySuggestionsDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        DialogThemeStyler.applyDarkDialogContainer(binding.root)
+        DialogThemeStyler.applyDarkDialogContainer(binding.primarySuggestionsShell)
         val db = (requireActivity().application as YantraApplication).database
         val dao = db.primarySuggestionDao()
 

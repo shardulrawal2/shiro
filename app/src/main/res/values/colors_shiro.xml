@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="shiro_bg_canvas">#080A0F</color>
+    <color name="shiro_bg_surface">#10141C</color>
+    <color name="shiro_bg_card">#161C27</color>
+    <color name="shiro_bg_elevated_pill">#1E2636</color>
+    <color name="shiro_stroke_hairline">#232B3A</color>
+    <color name="shiro_text_title">#F8FAFC</color>
+    <color name="shiro_text_primary">#F1F5F9</color>
+    <color name="shiro_text_secondary">#8B95A5</color>
+    <color name="shiro_text_micro">#7C889B</color>
+    <color name="shiro_accent_blue">#4FC3F7</color>
+    <color name="shiro_accent_green">#00E676</color>
+    <color name="shiro_accent_gold">#FFD54F</color>
+    <color name="shiro_accent_red">#FF5252</color>
+    <color name="shiro_accent_coral">#FF8A65</color>
+</resources>

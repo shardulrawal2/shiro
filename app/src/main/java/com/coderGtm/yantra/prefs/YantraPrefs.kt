@@ -16,7 +16,17 @@ class YantraPrefs(context: Context) {
 
     var theme: Int
         get() = prefs.getInt(KEY_THEME, DEFAULT_THEME)
-        set(value) = prefs.edit().putInt(KEY_THEME, value).apply()
+        set(value) {
+            if (isKonamiActive && value != SECRET_GOLDEN_SHIRO_ID) {
+                prefs.edit()
+                    .putBoolean(KEY_KONAMI_ACTIVE, false)
+                    .putString(KEY_USER_NAME_PREFIX, preKonamiPrefix)
+                    .putInt(KEY_THEME, value)
+                    .apply()
+            } else {
+                prefs.edit().putInt(KEY_THEME, value).apply()
+            }
+        }
 
     var font: String
         get() = prefs.getString(KEY_FONT, DEFAULT_FONT) ?: DEFAULT_FONT
@@ -190,6 +200,47 @@ class YantraPrefs(context: Context) {
         get() = prefs.getInt(KEY_ZEN_SESSIONS_COMPLETED, 0)
         set(value) = prefs.edit().putInt(KEY_ZEN_SESSIONS_COMPLETED, value.coerceAtLeast(0)).apply()
 
+    var showShiroCorner: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_SHIRO_CORNER, DEFAULT_SHOW_SHIRO_CORNER)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_SHIRO_CORNER, value).apply()
+
+    var isKonamiActive: Boolean
+        get() = prefs.getBoolean(KEY_KONAMI_ACTIVE, false)
+        set(value) = prefs.edit().putBoolean(KEY_KONAMI_ACTIVE, value).apply()
+
+    var preKonamiThemeId: Int
+        get() = prefs.getInt(KEY_PRE_KONAMI_THEME, DEFAULT_THEME)
+        set(value) = prefs.edit().putInt(KEY_PRE_KONAMI_THEME, value).apply()
+
+    var preKonamiPrefix: String
+        get() = prefs.getString(KEY_PRE_KONAMI_PREFIX, DEFAULT_USER_NAME_PREFIX) ?: DEFAULT_USER_NAME_PREFIX
+        set(value) = prefs.edit().putString(KEY_PRE_KONAMI_PREFIX, value).apply()
+
+    fun activateKonami(goldenThemeId: Int = SECRET_GOLDEN_SHIRO_ID) {
+        if (!isKonamiActive) {
+            preKonamiThemeId = theme
+            preKonamiPrefix = userNamePrefix
+        }
+        val nextPrefix = if (preKonamiPrefix.contains("\u265B")) preKonamiPrefix else "\u265B $preKonamiPrefix"
+        prefs.edit()
+            .putBoolean(KEY_KONAMI_ACTIVE, true)
+            .putInt(KEY_THEME, goldenThemeId)
+            .putString(KEY_USER_NAME_PREFIX, nextPrefix)
+            .apply()
+    }
+
+    fun deactivateKonami(): Boolean {
+        if (!isKonamiActive) return false
+        val restoreTheme = preKonamiThemeId
+        val restorePrefix = preKonamiPrefix
+        prefs.edit()
+            .putBoolean(KEY_KONAMI_ACTIVE, false)
+            .putInt(KEY_THEME, restoreTheme)
+            .putString(KEY_USER_NAME_PREFIX, restorePrefix)
+            .apply()
+        return true
+    }
+
     fun recordZenSession(minutesCompleted: Int) {
         if (minutesCompleted > 0) {
             zenTotalMinutes += minutesCompleted
@@ -303,7 +354,14 @@ class YantraPrefs(context: Context) {
         const val KEY_ZEN_SOUND_VOLUME = "zenSoundVolume"
         const val KEY_ZEN_TOTAL_MINUTES = "zenTotalMinutes"
         const val KEY_ZEN_SESSIONS_COMPLETED = "zenSessionsCompleted"
+        const val KEY_SHOW_SHIRO_CORNER = "showShiroCorner"
+        const val KEY_KONAMI_ACTIVE = "isKonamiActive"
+        const val KEY_PRE_KONAMI_THEME = "preKonamiThemeId"
+        const val KEY_PRE_KONAMI_PREFIX = "preKonamiPrefix"
         private const val KEY_CUSTOM_THEME_SLOTS = "customThemeSlotsJson"
+
+        const val SECRET_GOLDEN_SHIRO_ID = 999
+        const val DEFAULT_SHOW_SHIRO_CORNER = true
 
         const val DEFAULT_THEME = 0
         const val DEFAULT_FONT = "Source Code Pro"

@@ -4,7 +4,6 @@ import com.coderGtm.yantra.commands.CommandContext
 import com.coderGtm.yantra.commands.CommandHandler
 import com.coderGtm.yantra.commands.CommandOutcome
 import com.coderGtm.yantra.commands.ParsedCommandAST
-import com.coderGtm.yantra.ui.shiro.ShiroCompanionDialogFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -12,7 +11,7 @@ import kotlin.random.Random
 
 /**
  * Clean flagship Easter-egg and Arcade/Matrix/Zen command handlers.
- * Launches genuine custom-Canvas DialogFragments (ZERO ASCII dog art or inline text game hacks).
+ * Shiro companion & Matrix run live in-place over SCR-01 without dialogs.
  */
 object EasterCommands {
     fun buildAll(): List<CommandHandler> = listOf(
@@ -30,7 +29,7 @@ object EasterCommands {
     )
 
     private val SHIRO_QUOTES = listOf(
-        "Woof! Ready to fetch your favorite apps!",
+        "Woof! Ready to fetch your apps!",
         "Arf! Tail wagging at 60 FPS!",
         "Yip! All systems sniffing clean!",
         "Bork! Did someone mention a biscuit?",
@@ -51,54 +50,55 @@ object EasterCommands {
 
 class ShiroCommand(override val name: String) : CommandHandler {
     override val category = "Fun"
-    override val summary = "Open animated Shiro the cotton-ball pup companion"
+    override val summary = "Greet live animated Shiro in the top-left corner"
     override val usage = name
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        val quote = EasterCommands.randomShiroQuote()
         withContext(Dispatchers.Main.immediate) {
-            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_GREET)
+            ctx.host.playShiroStage(mode = "woof", speechLine = quote)
         }
-        return CommandOutcome.success("\uD83D\uDC3E Shiro: \"${EasterCommands.randomShiroQuote()}\"")
+        return CommandOutcome.success("\uD83D\uDC3E Shiro: \"$quote\"")
     }
 }
 
 class PetCommand : CommandHandler {
     override val name = "pet"
     override val category = "Fun"
-    override val summary = "Pet animated Shiro and grow his happiness meter"
+    override val summary = "Pet live Shiro and grow his happiness meter"
     override val usage = "pet"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         val pets = ctx.prefs.incrementShiroPetCount()
         withContext(Dispatchers.Main.immediate) {
-            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_PET)
+            ctx.host.playShiroStage(mode = "pet", petCount = pets)
         }
-        return CommandOutcome.success("\uD83D\uDC3E *tail wag!* Shiro loves the pets! (Pets: $pets)")
+        return CommandOutcome.success("\u2665 Shiro happiness +1 (Pets: $pets)")
     }
 }
 
 class CottonballCommand(override val name: String) : CommandHandler {
     override val category = "Fun"
-    override val summary = "Shiro morphs into his iconic Cotton Candy ball"
+    override val summary = "Shiro morphs into a bouncing Cotton Candy ball across the screen"
     override val usage = name
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         withContext(Dispatchers.Main.immediate) {
-            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_COTTONBALL)
+            ctx.host.playShiroStage(mode = "cottonball")
         }
-        return CommandOutcome.success("\u2601\uFE0F WATAGASHI! Shiro rolled into his Cotton Candy ball!")
+        return CommandOutcome.success("\u2601\uFE0F WATAGASHI! Shiro rolled across the terminal!")
     }
 }
 
 class WalkCommand : CommandHandler {
     override val name = "walk"
     override val category = "Fun"
-    override val summary = "Take animated Shiro out for a playful trot"
+    override val summary = "Take live Shiro for a brisk walk across the terminal"
     override val usage = "walk"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         withContext(Dispatchers.Main.immediate) {
-            ctx.host.openShiroCompanion(ShiroCompanionDialogFragment.MODE_WALK)
+            ctx.host.playShiroStage(mode = "walk")
         }
         return CommandOutcome.success("\uD83D\uDC3E Taking Shiro for a lively walk!")
     }
@@ -167,12 +167,12 @@ class PlayCommand : CommandHandler {
 class MatrixCommand : CommandHandler {
     override val name = "matrix"
     override val category = "Fun"
-    override val summary = "Launch full-screen interactive Matrix rain with soundtrack"
+    override val summary = "Hijack live terminal with 3-stage Matrix cipher rain & synth audio"
     override val usage = "matrix"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        withContext(Dispatchers.Main.immediate) { ctx.host.openMatrixOverlay() }
-        return CommandOutcome.info("Entering the Matrix... Drag screen to bend rain.", isItalic = true)
+        withContext(Dispatchers.Main.immediate) { ctx.host.startMatrixTakeover() }
+        return CommandOutcome.info("Hijacking terminal stream...", isItalic = true)
     }
 }
 

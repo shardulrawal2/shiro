@@ -2,11 +2,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_shiro_card"
+    android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -18,15 +20,15 @@
             android:id="@+id/fontNameText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp" />
+            android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
 
         <TextView
             android:id="@+id/fontSourceBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#B0BEC5"
-            android:textSize="11sp" />
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
@@ -34,20 +36,26 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:text="[ACTIVE]"
-        android:textColor="#00E676"
-        android:textSize="11sp"
+        android:background="@drawable/bg_shiro_pill"
+        android:fontFamily="@font/source_code_pro"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="3dp"
+        android:text="ACTIVE"
+        android:textColor="@color/shiro_accent_green"
+        android:textSize="10sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/deleteFontBtn"
-        style="@style/Widget.Material3.Button.TextButton"
+        style="@style/Widget.Shiro.SecondaryPillButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minHeight="36dp"
         android:minWidth="48dp"
-        android:text="Del"
-        android:textColor="#FF5252"
+        android:paddingHorizontal="10dp"
+        android:text="Delete"
+        android:textColor="@color/shiro_accent_coral"
+        android:textSize="12sp"
         android:visibility="gone" />
-
 </LinearLayout>

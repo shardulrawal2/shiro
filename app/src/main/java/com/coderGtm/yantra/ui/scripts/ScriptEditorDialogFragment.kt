@@ -1,7 +1,11 @@
 package com.coderGtm.yantra.ui.scripts
 
-import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -11,8 +15,8 @@ import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.data.db.UserScriptEntity
 import com.coderGtm.yantra.databinding.DialogScriptEditorBinding
 import com.coderGtm.yantra.lua.InitRunner
+import com.coderGtm.yantra.theme.ThemeRegistry
 import com.coderGtm.yantra.ui.DialogThemeStyler
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,11 +29,36 @@ class ScriptEditorDialogFragment : DialogFragment() {
     private var _binding: DialogScriptEditorBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogScriptEditorBinding.inflate(layoutInflater)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = DialogScriptEditorBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         val initialName = arguments?.getString(ARG_SCRIPT_NAME).orEmpty().trim()
         val app = requireActivity().application as YantraApplication
         val dao = app.database.userScriptDao()
+        val resolved = ThemeRegistry.resolveActivePalette(app.prefs)
+
+        DialogThemeStyler.stylePrimaryCta(binding.scriptSaveRunBtn, resolved.promptAccent)
+        DialogThemeStyler.styleSecondaryPill(binding.scriptSaveOnlyBtn)
+        DialogThemeStyler.styleSecondaryPill(binding.scriptCloseBtn)
 
         if (initialName.isNotEmpty()) {
             binding.scriptNameInput.setText(initialName)
@@ -41,22 +70,13 @@ class ScriptEditorDialogFragment : DialogFragment() {
             }
         }
 
-        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle("Lua Script Editor (SCR-10)")
-            .setView(binding.root)
-            .setPositiveButton("Save & Run") { _, _ ->
-                saveScript(dao, runAfterSave = true)
-            }
-            .setNeutralButton(R.string.save) { _, _ ->
-                saveScript(dao, runAfterSave = false)
-            }
-            .setNegativeButton(R.string.close, null)
-            .create()
-
-        dialog.setOnShowListener {
-            DialogThemeStyler.styleAlertDialog(dialog, 0xFFFFFFFF.toInt())
+        binding.scriptSaveRunBtn.setOnClickListener {
+            saveScript(dao, runAfterSave = true)
         }
-        return dialog
+        binding.scriptSaveOnlyBtn.setOnClickListener {
+            saveScript(dao, runAfterSave = false)
+        }
+        binding.scriptCloseBtn.setOnClickListener { dismiss() }
     }
 
     private fun saveScript(dao: com.coderGtm.yantra.data.db.UserScriptDao, runAfterSave: Boolean) {
@@ -87,10 +107,12 @@ class ScriptEditorDialogFragment : DialogFragment() {
                     updatedAt = now,
                 ),
             )
-            if (runAfterSave && hostActivity != null) {
-                withContext(Dispatchers.Main) {
-                    hostActivity.executeNestedFromUi("run $cleanName")
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context ?: return@withContext, "Saved '$cleanName'.", Toast.LENGTH_SHORT).show()
+                if (runAfterSave) {
+                    hostActivity?.executeNestedFromUi("run $cleanName")
                 }
+                dismissAllowingStateLoss()
             }
         }
     }

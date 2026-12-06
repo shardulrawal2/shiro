@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.GestureDetector
@@ -39,6 +40,14 @@ class SnakeDialogFragment : DialogFragment() {
         setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -55,6 +64,15 @@ class SnakeDialogFragment : DialogFragment() {
         val resolved = ThemeRegistry.resolveActivePalette(prefs)
 
         binding.snakeTitleText.setTextColor(resolved.promptAccent)
+        val density = resources.displayMetrics.density
+        val boardPx = minOf(
+            (280f * density).toInt(),
+            (resources.displayMetrics.widthPixels - (84f * density).toInt()).coerceAtLeast((210f * density).toInt()),
+        )
+        binding.snakeCanvasView.layoutParams = binding.snakeCanvasView.layoutParams.apply {
+            width = boardPx
+            height = boardPx
+        }
         binding.snakeCanvasView.applyTheme(
             bg = resolved.background,
             grid = blendColor(resolved.background, resolved.suggestionsText, 0.14f),

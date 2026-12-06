@@ -9,12 +9,15 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.ColorDrawable
 import android.os.BatteryManager
 import android.os.Bundle
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -22,6 +25,7 @@ import androidx.fragment.app.DialogFragment
 import com.coderGtm.yantra.R
 import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.audio.ShiroSoundEngine
+import com.coderGtm.yantra.ui.DialogThemeStyler
 import com.coderGtm.yantra.ui.effects.ShiroKonfetti
 import com.google.android.material.button.MaterialButton
 import nl.dionsegijn.konfetti.xml.KonfettiView
@@ -40,6 +44,14 @@ class OverclockDeckDialogFragment : DialogFragment() {
         setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -48,20 +60,32 @@ class OverclockDeckDialogFragment : DialogFragment() {
         val ctx = requireContext()
         val app = requireActivity().application as YantraApplication
 
-        val outer = android.widget.FrameLayout(ctx).apply {
-            setBackgroundResource(R.drawable.bg_shiro_dialog)
+        val outer = FrameLayout(ctx).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+        }
+        val shell = FrameLayout(ctx).apply {
+            setBackgroundResource(R.drawable.bg_shiro_modal_shell)
         }
         val scroll = ScrollView(ctx)
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setPadding(dp(20), dp(18), dp(20), dp(20))
         }
 
+        val handle = View(ctx).apply {
+            setBackgroundResource(R.drawable.bg_shiro_handle)
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(4)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(14)
+            }
+        }
         val title = TextView(ctx).apply {
-            text = "SHIRO OVERCLOCK DECK"
+            text = "Shiro Overclock Deck"
             setTextColor(Color.parseColor("#00F5D4"))
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            textSize = 20f
+            letterSpacing = -0.02f
+            typeface = DialogThemeStyler.interSemiBold(ctx)
         }
         val gaugeView = OverclockGaugeView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(165)).apply {
@@ -70,9 +94,14 @@ class OverclockDeckDialogFragment : DialogFragment() {
         }
         val metrics = readDeviceTelemetry(ctx)
         val telemetryTv = TextView(ctx).apply {
-            setTextColor(Color.parseColor("#CFD8DC"))
+            setTextColor(DialogThemeStyler.ROW_TITLE_COLOR)
             textSize = 12f
-            setPadding(0, dp(10), 0, dp(10))
+            typeface = DialogThemeStyler.monoFont(ctx)
+            setBackgroundResource(R.drawable.bg_shiro_card)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(10)
+            }
             text = buildString {
                 appendLine("[VIRTUAL TURBO PROFILE — DIAGNOSTIC TELEMETRY]")
                 appendLine("• CPU Cores Active : ${metrics.cores} logical cores")
@@ -85,20 +114,29 @@ class OverclockDeckDialogFragment : DialogFragment() {
             text = "Calibrating boost rails... 0%"
             setTextColor(Color.parseColor("#FFD700"))
             textSize = 13f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            typeface = DialogThemeStyler.interSemiBold(ctx)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(12)
+            }
         }
-        val closeBtn = MaterialButton(ctx).apply {
+        val closeBtn = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = "Close Deck"
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(14)
+            }
+            DialogThemeStyler.styleSecondaryPill(this)
             setOnClickListener { dismiss() }
         }
 
+        col.addView(handle)
         col.addView(title)
         col.addView(gaugeView)
         col.addView(telemetryTv)
         col.addView(statusBanner)
         col.addView(closeBtn)
         scroll.addView(col)
-        outer.addView(scroll)
+        shell.addView(scroll)
+        outer.addView(shell)
 
         val konfetti = KonfettiView(ctx).apply {
             isClickable = false

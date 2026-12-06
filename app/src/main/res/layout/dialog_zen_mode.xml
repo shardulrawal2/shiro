@@ -2,7 +2,8 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#05080C"
+    android:background="@color/shiro_bg_canvas"
+    android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,7 +14,6 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,209 +25,215 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="ZEN FOCUS STUDIO"
-                android:textColor="#4FC3F7"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:text="Zen Focus Studio"
+                android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
 
             <TextView
                 android:id="@+id/zenStatsBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:background="#101A22"
+                android:background="@drawable/bg_shiro_pill"
+                android:fontFamily="@font/source_code_pro"
+                android:fontFeatureSettings="tnum"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="0 sessions • 0m"
-                android:textColor="#00E676"
+                android:textColor="@color/shiro_accent_green"
                 android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenExitBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
                 android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
                 android:text="Exit"
-                android:textColor="#B0BEC5"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Pinned Intention Banner -->
         <TextView
             android:id="@+id/zenIntentionBanner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#12212E"
-            android:paddingHorizontal="14dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_pill"
+            android:fontFamily="@font/inter_medium"
+            android:paddingHorizontal="16dp"
             android:paddingVertical="6dp"
             android:text="Focus: Deep Work"
-            android:textColor="#E0F7FA"
+            android:textColor="@color/shiro_text_title"
             android:textSize="13sp"
             android:visibility="gone" />
 
-        <!-- Circular Ring + Breathing Halo -->
         <com.coderGtm.yantra.ui.zen.ZenTimerHaloView
             android:id="@+id/zenRingView"
-            android:layout_width="250dp"
-            android:layout_height="250dp"
-            android:layout_marginTop="14dp" />
+            android:layout_width="240dp"
+            android:layout_height="240dp"
+            android:layout_marginTop="16dp" />
 
         <TextView
             android:id="@+id/zenBreathPromptText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/inter_medium"
             android:text="Steady breath"
-            android:textColor="#80CBC4"
-            android:textSize="13sp"
-            android:textStyle="italic" />
+            android:textColor="@color/shiro_accent_blue"
+            android:textSize="13sp" />
 
-        <!-- Preset Pills -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenPreset15"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:minHeight="38dp"
                 android:padding="0dp"
                 android:text="15m"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenPreset25"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginHorizontal="4dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:minHeight="38dp"
                 android:padding="0dp"
                 android:text="25m"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenPreset45"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginHorizontal="4dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:minHeight="38dp"
                 android:padding="0dp"
                 android:text="45m"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenPreset60"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="4dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="38dp"
                 android:padding="0dp"
                 android:text="60m"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Primary Controls -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenPlayPauseBtn"
+                style="@style/Widget.Shiro.PrimaryButton"
                 android:layout_width="0dp"
-                android:layout_height="46dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="Pause" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenResetBtn"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="46dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:text="Reset" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenDndBtn"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="46dp"
+                android:layout_height="wrap_content"
                 android:text="DND: OFF" />
         </LinearLayout>
 
-        <!-- Ambient Soundscape Panel -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#0F171E"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_shiro_card"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="AMBIENT SOUNDSCAPE"
-                android:textColor="#90A4AE"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/zenSoundOffBtn"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Shiro.SecondaryPillButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="0.8"
+                    android:minHeight="36dp"
                     android:padding="0dp"
                     android:text="Off"
                     android:textSize="11sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/zenSoundRainBtn"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Shiro.SecondaryPillButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
+                    android:minHeight="36dp"
                     android:padding="0dp"
                     android:text="Rain"
                     android:textSize="11sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/zenSoundDroneBtn"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Shiro.SecondaryPillButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1.1"
+                    android:minHeight="36dp"
                     android:padding="0dp"
                     android:text="Drone"
                     android:textSize="11sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/zenSoundChimeBtn"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Shiro.SecondaryPillButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1.1"
+                    android:minHeight="36dp"
                     android:padding="0dp"
                     android:text="Chime"
                     android:textSize="11sp" />
@@ -237,60 +243,62 @@
                 android:id="@+id/zenVolumeSeek"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:max="100"
                 android:progress="45" />
         </LinearLayout>
 
-        <!-- Guided Breathing Cycle -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="#0F171E"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_shiro_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp">
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Breathing:"
-                android:textColor="#90A4AE"
-                android:textSize="12sp" />
+                android:layout_marginEnd="8dp"
+                android:text="BREATH"
+                android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenBreathOffBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="0.8"
+                android:minHeight="34dp"
                 android:padding="0dp"
                 android:text="Off"
                 android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenBreathBoxBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1.1"
+                android:minHeight="34dp"
                 android:padding="0dp"
                 android:text="Box 4-4-4-4"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/zenBreath478Btn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="34dp"
                 android:padding="0dp"
                 android:text="Calm 4-7-8"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
         </LinearLayout>
-
     </LinearLayout>
-
 </ScrollView>

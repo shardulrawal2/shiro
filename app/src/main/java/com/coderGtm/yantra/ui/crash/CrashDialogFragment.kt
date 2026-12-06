@@ -1,17 +1,22 @@
 package com.coderGtm.yantra.ui.crash
 
-import android.app.Dialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import com.coderGtm.yantra.R
+import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.crash.LocalCrashHandler
 import com.coderGtm.yantra.databinding.DialogCrashBinding
+import com.coderGtm.yantra.theme.ThemeRegistry
 import com.coderGtm.yantra.ui.DialogThemeStyler
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
  * SCR-15: Local-Only Crash Log Dialog displaying `pending_crash.json` with a Copy Stack Trace action.
@@ -21,8 +26,33 @@ class CrashDialogFragment : DialogFragment() {
     private var _binding: DialogCrashBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogCrashBinding.inflate(layoutInflater)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = DialogCrashBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val prefs = (requireActivity().application as YantraApplication).prefs
+        val resolved = ThemeRegistry.resolveActivePalette(prefs)
+        DialogThemeStyler.stylePrimaryCta(binding.crashCopyBtn, resolved.promptAccent)
+        DialogThemeStyler.styleSecondaryPill(binding.crashDismissBtn)
+
         val report = LocalCrashHandler.readPendingCrash(requireContext())
         if (report != null) {
             binding.crashSummaryText.text =
@@ -32,26 +62,19 @@ class CrashDialogFragment : DialogFragment() {
             binding.crashSummaryText.text = "No pending crash report found."
         }
 
-        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle("Local Crash Report (SCR-15)")
-            .setView(binding.root)
-            .setPositiveButton("Copy Stack Trace") { _, _ ->
-                if (report != null) {
-                    val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Shiro Crash Trace", report.stackTrace))
-                    Toast.makeText(requireContext(), "Stack trace copied.", Toast.LENGTH_SHORT).show()
-                }
-                LocalCrashHandler.clearPendingCrash(requireContext())
+        binding.crashCopyBtn.setOnClickListener {
+            if (report != null) {
+                val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Shiro Crash Trace", report.stackTrace))
+                Toast.makeText(requireContext(), "Stack trace copied.", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Dismiss") { _, _ ->
-                LocalCrashHandler.clearPendingCrash(requireContext())
-            }
-            .create()
-
-        dialog.setOnShowListener {
-            DialogThemeStyler.styleAlertDialog(dialog, 0xFFFFFFFF.toInt())
+            LocalCrashHandler.clearPendingCrash(requireContext())
+            dismiss()
         }
-        return dialog
+        binding.crashDismissBtn.setOnClickListener {
+            LocalCrashHandler.clearPendingCrash(requireContext())
+            dismiss()
+        }
     }
 
     override fun onDestroyView() {

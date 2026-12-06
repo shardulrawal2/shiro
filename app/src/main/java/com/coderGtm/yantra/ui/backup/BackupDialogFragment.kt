@@ -1,7 +1,11 @@
 package com.coderGtm.yantra.ui.backup
 
-import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
@@ -12,8 +16,8 @@ import com.coderGtm.yantra.R
 import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.backup.ShiroBackupManager
 import com.coderGtm.yantra.databinding.DialogBackupBinding
+import com.coderGtm.yantra.theme.ThemeRegistry
 import com.coderGtm.yantra.ui.DialogThemeStyler
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,8 +81,34 @@ class BackupDialogFragment : DialogFragment() {
             }
         }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogBackupBinding.inflate(layoutInflater)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = DialogBackupBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val prefs = (requireActivity().application as YantraApplication).prefs
+        val resolved = ThemeRegistry.resolveActivePalette(prefs)
+        DialogThemeStyler.stylePrimaryCta(binding.backupExportBtn, resolved.promptAccent)
+        DialogThemeStyler.styleSecondaryPill(binding.backupImportBtn)
+        DialogThemeStyler.styleSecondaryPill(binding.backupCloseBtn)
+
         if (BuildConfig.BACKUP_PASSWORD.isNotEmpty()) {
             binding.backupPasswordInput.setText(BuildConfig.BACKUP_PASSWORD)
         }
@@ -101,15 +131,7 @@ class BackupDialogFragment : DialogFragment() {
             openBackupLauncher.launch(arrayOf("*/*"))
         }
 
-        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle("Encrypted Backup (SCR-13)")
-            .setView(binding.root)
-            .setNegativeButton(R.string.close, null)
-            .create()
-        dialog.setOnShowListener {
-            DialogThemeStyler.styleAlertDialog(dialog, 0xFFFFFFFF.toInt())
-        }
-        return dialog
+        binding.backupCloseBtn.setOnClickListener { dismiss() }
     }
 
     override fun onDestroyView() {

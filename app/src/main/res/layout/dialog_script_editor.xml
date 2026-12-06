@@ -2,54 +2,100 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#121212"
+    android:layout_marginHorizontal="20dp"
+    android:background="@drawable/bg_shiro_modal_shell"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="20dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_shiro_handle" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Script Name ('init' runs on cold start)"
-        android:textColor="#B0BEC5"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:text="Lua Script Editor"
+        android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Sandboxed Lua VM ('init' executes once on cold launch)."
+        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="SCRIPT NAME"
+        android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
     <EditText
         android:id="@+id/scriptNameInput"
+        style="@style/Widget.Shiro.InputField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:background="#1E1E1E"
-        android:hint="e.g. init or morning"
-        android:inputType="textNoSuggestions"
-        android:padding="10dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#78909C"
-        android:textSize="14sp" />
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/source_code_pro"
+        android:hint="init or morning"
+        android:inputType="textNoSuggestions" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Lua Source (Sandboxed: shiro.print / shiro.exec)"
-        android:textColor="#B0BEC5"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="16dp"
+        android:text="LUA SOURCE (shiro.print / shiro.exec)"
+        android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
     <EditText
         android:id="@+id/scriptSourceInput"
+        style="@style/Widget.Shiro.InputField"
         android:layout_width="match_parent"
         android:layout_height="220dp"
-        android:layout_marginTop="4dp"
-        android:background="#1A1A1A"
-        android:fontFamily="monospace"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/source_code_pro"
         android:gravity="start|top"
         android:hint="shiro.print('Shiro initialized')\nshiro.exec('battery -bar')"
         android:inputType="textMultiLine|textNoSuggestions"
-        android:padding="10dp"
         android:scrollbars="vertical"
-        android:textColor="#00E676"
-        android:textColorHint="#607D8B"
+        android:textColor="@color/shiro_accent_green"
         android:textSize="13sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/scriptSaveRunBtn"
+        style="@style/Widget.Shiro.PrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Save &amp; Run" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/scriptSaveOnlyBtn"
+            style="@style/Widget.Shiro.SecondaryPillButton"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="@string/save" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/scriptCloseBtn"
+            style="@style/Widget.Shiro.SecondaryPillButton"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/close" />
+    </LinearLayout>
 
 </LinearLayout>

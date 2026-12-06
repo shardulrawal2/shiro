@@ -24,6 +24,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -46,6 +47,7 @@ import com.coderGtm.yantra.arcade.Game2048DialogFragment
 import com.coderGtm.yantra.arcade.SnakeDialogFragment
 import com.coderGtm.yantra.arcade.TicTacToeDialogFragment
 import com.coderGtm.yantra.arcade.WordleDialogFragment
+import com.coderGtm.yantra.audio.ShiroAudioPool
 import com.coderGtm.yantra.audio.ShiroSoundEngine
 import com.coderGtm.yantra.crash.LocalCrashHandler
 import com.coderGtm.yantra.data.db.PrimarySuggestionEntity
@@ -61,8 +63,9 @@ import com.coderGtm.yantra.secret.OverclockDeckDialogFragment
 import com.coderGtm.yantra.secret.PartyModeDialogFragment
 import com.coderGtm.yantra.service.ShiroAccessibilityService
 import com.coderGtm.yantra.ui.effects.ShiroKonfetti
-import com.coderGtm.yantra.ui.matrix.MatrixOverlayDialogFragment
-import com.coderGtm.yantra.ui.shiro.ShiroCompanionDialogFragment
+import com.coderGtm.yantra.ui.matrix.MatrixAudioEngine
+import com.coderGtm.yantra.ui.matrix.MatrixTakeoverView
+import com.coderGtm.yantra.ui.shiro.ShiroLiveStageView
 import com.coderGtm.yantra.ui.zen.ZenModeDialogFragment
 import com.coderGtm.yantra.terminal.ConsoleAdapter
 import com.coderGtm.yantra.terminal.ConsoleBuffer
@@ -92,7 +95,7 @@ import com.coderGtm.yantra.ui.suggestions.PrimarySuggestionsDialogFragment
 import com.coderGtm.yantra.ui.theme.ThemeBrowserDialogFragment
 import com.coderGtm.yantra.ui.theme.ThemeDesignerDialogFragment
 import com.coderGtm.yantra.ui.wallpaper.WallpaperCropActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -125,6 +128,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var resolvedTheme: ResolvedTheme
     private lateinit var activeTypeface: Typeface
     private lateinit var gestureDetector: GestureDetector
+    internal lateinit var shiroAudioPool: ShiroAudioPool
+        private set
+    private lateinit var matrixAudioEngine: MatrixAudioEngine
+    private var matrixPillRevealJob: Job? = null
+
+    private val matrixBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            exitMatrixTakeover()
+        }
+    }
 
     private var primarySuggestions: List<PrimarySuggestionEntity> = emptyList()
     private var currentApps: List<AppBlock> = emptyList()
@@ -270,9 +283,8 @@ class MainActivity : AppCompatActivity() {
             suggestionAdapter.submitList(chips)
         }
 
-        override fun openShiroCompanion(mode: String) {
-            ShiroCompanionDialogFragment.newInstance(mode)
-                .show(supportFragmentManager, ShiroCompanionDialogFragment.TAG)
+        override fun playShiroStage(mode: String, petCount: Int, speechLine: String) {
+            triggerShiroInPlace(mode, petCount, speechLine)
         }
 
         override fun openArcadeHub() {
@@ -295,8 +307,8 @@ class MainActivity : AppCompatActivity() {
             TicTacToeDialogFragment().show(supportFragmentManager, TicTacToeDialogFragment.TAG)
         }
 
-        override fun openMatrixOverlay() {
-            MatrixOverlayDialogFragment().show(supportFragmentManager, MatrixOverlayDialogFragment.TAG)
+        override fun startMatrixTakeover() {
+            launchInPlaceMatrixTakeover()
         }
 
         override fun openZenOverlay(minutes: Int, taskName: String) {
@@ -371,11 +383,16 @@ class MainActivity : AppCompatActivity() {
         activeTypeface = FontManager.getDefaultTypeface(this)
         currentDir = filesDir
 
+        shiroAudioPool = ShiroAudioPool(this).apply { preload() }
+        matrixAudioEngine = MatrixAudioEngine(this)
+        onBackPressedDispatcher.addCallback(this, matrixBackCallback)
+
         setupRecyclerViews()
         setupWindowInsets()
         setupInputControls()
         setupGestures()
         setupFragmentListeners()
+        setupInPlaceOverlays()
         observeAppState()
 
         applyAppearance()
@@ -418,8 +435,27 @@ class MainActivity : AppCompatActivity() {
         applyAppearance()
     }
 
+    override fun onPause() {
+        if (isMatrixTakeoverActive()) {
+            exitMatrixTakeover()
+        } else {
+            matrixAudioEngine.stop()
+        }
+        shiroAudioPool.stopAllStreams()
+        ShiroSoundEngine.releaseAll()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        matrixPillRevealJob?.cancel()
+        matrixAudioEngine.stop()
+        shiroAudioPool.release()
+        ShiroSoundEngine.releaseAll()
+        super.onDestroy()
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (::gestureDetector.isInitialized) {
+        if (!isMatrixTakeoverActive() && ::gestureDetector.isInitialized) {
             gestureDetector.onTouchEvent(ev)
         }
         return super.dispatchTouchEvent(ev)
@@ -432,8 +468,7 @@ class MainActivity : AppCompatActivity() {
             fontSizeSp = prefs.fontSize.toFloat(),
             staticMode = prefs.disableBlinkingCursor,
             onBannerPuppyClick = {
-                ShiroCompanionDialogFragment.newInstance(ShiroCompanionDialogFragment.MODE_PET)
-                    .show(supportFragmentManager, ShiroCompanionDialogFragment.TAG)
+                triggerDirectCornerPet()
             },
         )
         binding.consoleRecyclerView.apply {
@@ -982,6 +1017,7 @@ class MainActivity : AppCompatActivity() {
 
         applyCursorAndEinkBehavior()
         applyArrowKeyConfiguration()
+        applyShiroCornerConfig()
         binding.suggestionsBarContainer.setBackgroundColor(resolvedTheme.background)
 
         val fontSizeSp = prefs.fontSize.toFloat()
@@ -1071,47 +1107,39 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showCanvasContextMenu() {
-        val actions = arrayOf(
-            "Settings Hub (SCR-03)",
-            "Themes (SCR-04)",
-            "Fonts (SCR-06)",
-            "Wallpaper (SCR-08)",
-            "Primary Suggestions (SCR-05)",
-            "BYOK AI Config (SCR-11)",
-            "Lua Scripts (SCR-10)",
-            "Permissions & Lock (SCR-12)",
-            "Encrypted Backup (SCR-13)",
-            "Clear Console",
+        val rows = listOf(
+            DialogThemeStyler.ChooserRow("Settings Hub", "Prompt, gestures, Shiro corner & system", "SCR-03", ContextCompat.getDrawable(this, R.drawable.ic_shiro_chevron)),
+            DialogThemeStyler.ChooserRow("Themes & Swatches", "19 palettes + Custom 8-slot designer", "SCR-04", ContextCompat.getDrawable(this, R.drawable.ic_shiro_palette)),
+            DialogThemeStyler.ChooserRow("Fonts & Typography", "Source Code Pro, Google Fonts, .ttf import", "SCR-06", ContextCompat.getDrawable(this, R.drawable.ic_shiro_font)),
+            DialogThemeStyler.ChooserRow("Wallpaper & Background", "Gallery crop, random or solid canvas", "SCR-08", ContextCompat.getDrawable(this, R.drawable.ic_shiro_wallpaper)),
+            DialogThemeStyler.ChooserRow("Primary Suggestions", "Reorder and curate top command chips", "SCR-05", ContextCompat.getDrawable(this, R.drawable.ic_shiro_chevron)),
+            DialogThemeStyler.ChooserRow("BYOK AI Config", "OpenAI, Gemini, DeepSeek & local keys", "SCR-11", ContextCompat.getDrawable(this, R.drawable.ic_shiro_ai)),
+            DialogThemeStyler.ChooserRow("Lua Scripts & Init", "Sandboxed init & custom Lua automation", "SCR-10", ContextCompat.getDrawable(this, R.drawable.ic_shiro_code)),
+            DialogThemeStyler.ChooserRow("Permissions & Screen Lock", "Runtime permissions, Usage & Accessibility", "SCR-12", ContextCompat.getDrawable(this, R.drawable.ic_shiro_shield)),
+            DialogThemeStyler.ChooserRow("Encrypted Backup", "PBKDF2 + AES-GCM .shirobak snapshot", "SCR-13", ContextCompat.getDrawable(this, R.drawable.ic_shiro_backup)),
+            DialogThemeStyler.ChooserRow("Clear Console", "Wipe current terminal scrollback buffer"),
         )
-        val dialog = MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle(R.string.shiro_menu_title)
-            .setItems(actions) { _, which ->
+        DialogThemeStyler.showActionChooserModal(
+            context = this,
+            title = getString(R.string.shiro_menu_title),
+            subtitle = "Quick launcher tools & configuration",
+            rows = rows,
+            accentColor = resolvedTheme.promptAccent,
+            onSelected = { which ->
                 when (which) {
                     0 -> startActivity(SettingsActivity.createIntent(this))
-                    1 -> ThemeBrowserDialogFragment().show(
-                        supportFragmentManager,
-                        ThemeBrowserDialogFragment.TAG,
-                    )
-                    2 -> FontPickerDialogFragment().show(
-                        supportFragmentManager,
-                        FontPickerDialogFragment.TAG,
-                    )
+                    1 -> ThemeBrowserDialogFragment().show(supportFragmentManager, ThemeBrowserDialogFragment.TAG)
+                    2 -> FontPickerDialogFragment().show(supportFragmentManager, FontPickerDialogFragment.TAG)
                     3 -> startActivity(WallpaperCropActivity.createIntent(this, "menu"))
                     4 -> openPrimarySuggestionsDialog()
                     5 -> AiConfigDialogFragment().show(supportFragmentManager, AiConfigDialogFragment.TAG)
-                    6 -> ScriptEditorDialogFragment.newInstance().show(
-                        supportFragmentManager,
-                        ScriptEditorDialogFragment.TAG,
-                    )
+                    6 -> ScriptEditorDialogFragment.newInstance().show(supportFragmentManager, ScriptEditorDialogFragment.TAG)
                     7 -> startActivity(PermissionsActivity.createIntent(this))
                     8 -> BackupDialogFragment().show(supportFragmentManager, BackupDialogFragment.TAG)
                     9 -> consoleAdapter.submitList(consoleBuffer.clear())
                 }
-            }
-            .setNegativeButton(R.string.close, null)
-            .create()
-        dialog.show()
-        DialogThemeStyler.styleAlertDialog(dialog, resolvedTheme.promptAccent)
+            },
+        )
     }
 
     private fun openPrimarySuggestionsDialog() {
@@ -1147,42 +1175,31 @@ class MainActivity : AppCompatActivity() {
         matches: List<AppBlock>,
         onSelected: (AppBlock) -> Unit,
     ) {
-        val adapter = object : ArrayAdapter<AppBlock>(this, R.layout.item_disambiguation_app, matches) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val view = convertView ?: LayoutInflater.from(context)
-                    .inflate(R.layout.item_disambiguation_app, parent, false)
-                val item = matches[position]
-                val iconView = view.findViewById<ImageView>(R.id.disambigAppIcon)
-                val labelView = view.findViewById<TextView>(R.id.disambigAppLabel)
-                val pkgView = view.findViewById<TextView>(R.id.disambigAppPackage)
-
-                val iconDrawable = runCatching { packageManager.getApplicationIcon(item.packageName) }.getOrNull()
-                if (iconDrawable != null) {
-                    iconView.setImageDrawable(iconDrawable)
-                } else {
-                    iconView.setImageResource(R.drawable.ic_shiro_banner)
-                }
-                val extraTag = buildString {
-                    if (item.isPinnedShortcut) append(" [PWA]")
-                    if (item.isWorkProfile) append(" [Work]")
-                    if (item.isPrivateSpace) append(" [Private]")
-                    if (item.isCloneProfile) append(" [Clone]")
-                }
-                labelView.text = "${item.appLabel}$extraTag"
-                pkgView.text = item.packageName
-                return view
-            }
+        val rows = matches.map { item ->
+            val iconDrawable = runCatching { packageManager.getApplicationIcon(item.packageName) }.getOrNull()
+                ?: ContextCompat.getDrawable(this, R.drawable.ic_shiro_banner)
+            val badge = buildString {
+                if (item.isPinnedShortcut) append("PWA ")
+                if (item.isWorkProfile) append("Work ")
+                if (item.isPrivateSpace) append("Private ")
+                if (item.isCloneProfile) append("Clone ")
+            }.trim().ifEmpty { null }
+            DialogThemeStyler.ChooserRow(
+                title = item.appLabel,
+                subtitle = item.packageName,
+                badge = badge,
+                iconDrawable = iconDrawable,
+                isMonoSubtitle = true,
+            )
         }
-
-        val dialog = MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle("Choose App ($actionName)")
-            .setAdapter(adapter) { _, index ->
-                onSelected(matches[index])
-            }
-            .setNegativeButton(R.string.close, null)
-            .create()
-        dialog.show()
-        DialogThemeStyler.styleAlertDialog(dialog, resolvedTheme.promptAccent)
+        DialogThemeStyler.showActionChooserModal(
+            context = this,
+            title = "Choose App",
+            subtitle = "Multiple apps match for '$actionName'",
+            rows = rows,
+            accentColor = resolvedTheme.promptAccent,
+            onSelected = { idx -> onSelected(matches[idx]) },
+        )
     }
 
     private fun showContactDisambiguationDialog(
@@ -1191,23 +1208,213 @@ class MainActivity : AppCompatActivity() {
         onSelected: (ContactChoice) -> Unit,
         onCancelled: () -> Unit,
     ) {
-        val labels = matches.map { c -> "${c.displayName} [${c.phoneLabel}]\n${c.phoneNumber}" }.toTypedArray()
-        var chosen = false
-        val dialog = MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle("Select Contact ($actionName)")
-            .setItems(labels) { _, idx ->
-                chosen = true
-                onSelected(matches[idx])
+        val rows = matches.map { c ->
+            DialogThemeStyler.ChooserRow(
+                title = c.displayName,
+                subtitle = c.phoneNumber,
+                badge = c.phoneLabel,
+                isMonoSubtitle = true,
+            )
+        }
+        DialogThemeStyler.showActionChooserModal(
+            context = this,
+            title = "Select Contact",
+            subtitle = "Confirm recipient for '$actionName'",
+            rows = rows,
+            accentColor = resolvedTheme.promptAccent,
+            cancelLabel = "Cancel",
+            onSelected = { idx -> onSelected(matches[idx]) },
+            onCancelled = onCancelled,
+        )
+    }
+
+    private fun setupInPlaceOverlays() {
+        binding.shiroLiveStage.audioPool = shiroAudioPool
+        binding.shiroCornerPerch.onPuppyTapped = { triggerDirectCornerPet() }
+        binding.matrixExitPill.setOnClickListener { exitMatrixTakeover() }
+        binding.matrixSoundPill.setOnClickListener {
+            prefs.matrixMuted = !prefs.matrixMuted
+            matrixAudioEngine.setMuted(prefs.matrixMuted)
+            updateMatrixSoundPillUi()
+        }
+    }
+
+    private fun updateMatrixSoundPillUi() {
+        binding.matrixSoundPill.text = if (prefs.matrixMuted) "Sound: OFF" else "Sound: ON"
+    }
+
+    private fun applyShiroCornerConfig() {
+        val density = resources.displayMetrics.density
+        val topPad = if (prefs.showShiroCorner) (52f * density).roundToInt() else (10f * density).roundToInt()
+        val hPad = (14f * density).roundToInt()
+        binding.consoleRecyclerView.setPadding(hPad, topPad, hPad, (2f * density).roundToInt())
+        binding.shiroCornerPerch.staticMode = prefs.disableBlinkingCursor
+        binding.shiroLiveStage.staticMode = prefs.disableBlinkingCursor
+        if (!prefs.showShiroCorner) {
+            binding.shiroCornerPerch.visibility = View.GONE
+        } else if (!isMatrixTakeoverActive() && !binding.shiroLiveStage.isChoreographing) {
+            binding.shiroCornerPerch.visibility = View.VISIBLE
+        }
+    }
+
+    private fun triggerDirectCornerPet() {
+        val pets = prefs.incrementShiroPetCount()
+        triggerShiroInPlace("pet", petCount = pets)
+    }
+
+    private fun triggerShiroInPlace(mode: String, petCount: Int = 0, speechLine: String = "") {
+        val resolvedMode = when (mode.lowercase(Locale.ROOT)) {
+            "pet" -> ShiroLiveStageView.InteractionMode.PET
+            "walk" -> ShiroLiveStageView.InteractionMode.WALK
+            "cottonball", "watagashi" -> ShiroLiveStageView.InteractionMode.COTTONBALL
+            else -> ShiroLiveStageView.InteractionMode.WOOF
+        }
+        if (resolvedMode == ShiroLiveStageView.InteractionMode.PET && petCount > 0 && petCount % 5 == 0) {
+            ShiroKonfetti.burstCelebration(binding.mainKonfettiView)
+        }
+
+        val rootLoc = IntArray(2)
+        val perchLoc = IntArray(2)
+        binding.rootCanvas.getLocationInWindow(rootLoc)
+        binding.shiroCornerPerch.getLocationInWindow(perchLoc)
+        val fallbackSizePx = (40f * resources.displayMetrics.density)
+        val perchSize = if (binding.shiroCornerPerch.width > 0) binding.shiroCornerPerch.width.toFloat() else fallbackSizePx
+        val cx = if (binding.shiroCornerPerch.width > 0) {
+            (perchLoc[0] - rootLoc[0]) + perchSize * 0.5f
+        } else {
+            (32f * resources.displayMetrics.density)
+        }
+        val cy = if (binding.shiroCornerPerch.height > 0) {
+            (perchLoc[1] - rootLoc[1]) + binding.shiroCornerPerch.height * 0.5f
+        } else {
+            (26f * resources.displayMetrics.density)
+        }
+
+        if (prefs.showShiroCorner) {
+            binding.shiroCornerPerch.visibility = View.INVISIBLE
+        }
+        binding.shiroLiveStage.triggerInteraction(
+            mode = resolvedMode,
+            perchCx = cx,
+            perchCy = cy,
+            perchSizePx = perchSize,
+            petCount = petCount,
+            speechLine = speechLine,
+            onFinished = {
+                if (prefs.showShiroCorner && !isMatrixTakeoverActive()) {
+                    binding.shiroCornerPerch.visibility = View.VISIBLE
+                }
+            },
+        )
+    }
+
+    internal fun isMatrixTakeoverActive(): Boolean =
+        binding.matrixTakeoverLayer.visibility == View.VISIBLE
+
+    private fun launchInPlaceMatrixTakeover() {
+        val snapshot = captureTerminalSnapshot()
+        // Hide terminal views and keyboard on the exact same frame as MatrixTakeoverLayer becomes visible
+        binding.matrixTakeoverLayer.visibility = View.VISIBLE
+        binding.matrixPillBar.alpha = 0f
+        updateMatrixSoundPillUi()
+        binding.matrixTakeoverView.startTakeover(snapshot, isStaticMode = prefs.disableBlinkingCursor)
+
+        binding.consoleRecyclerView.visibility = View.INVISIBLE
+        binding.promptRow.visibility = View.INVISIBLE
+        binding.historyArrowsRow.visibility = View.INVISIBLE
+        binding.suggestionsBarContainer.visibility = View.INVISIBLE
+        binding.shiroCornerPerch.visibility = View.INVISIBLE
+
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+        imm?.hideSoftInputFromWindow(binding.cmdInput.windowToken, 0)
+
+        ShiroSoundEngine.triggerHaptic(this, 36L, 210)
+        matrixAudioEngine.start(prefs.matrixMuted)
+        matrixBackCallback.isEnabled = true
+
+        matrixPillRevealJob?.cancel()
+        matrixPillRevealJob = lifecycleScope.launch {
+            delay(900L)
+            if (isMatrixTakeoverActive()) {
+                binding.matrixPillBar.animate().alpha(1f).setDuration(260L).start()
             }
-            .setNegativeButton("Cancel") { _, _ ->
-                if (!chosen) onCancelled()
+        }
+    }
+
+    internal fun exitMatrixTakeover() {
+        matrixPillRevealJob?.cancel()
+        matrixAudioEngine.stop()
+        binding.matrixTakeoverView.stopTakeover()
+        binding.matrixTakeoverLayer.visibility = View.GONE
+        matrixBackCallback.isEnabled = false
+
+        binding.consoleRecyclerView.visibility = View.VISIBLE
+        binding.promptRow.visibility = View.VISIBLE
+        applyArrowKeyConfiguration()
+        binding.suggestionsBarContainer.visibility = View.VISIBLE
+        if (prefs.showShiroCorner) {
+            binding.shiroCornerPerch.visibility = View.VISIBLE
+        }
+    }
+
+    internal fun captureTerminalSnapshot(): List<MatrixTakeoverView.SnapshotLine> {
+        val out = mutableListOf<MatrixTakeoverView.SnapshotLine>()
+        val rootLoc = IntArray(2)
+        binding.rootCanvas.getLocationInWindow(rootLoc)
+
+        fun collectTextView(tv: TextView) {
+            if (tv.visibility != View.VISIBLE || tv.width <= 0) return
+            val str = tv.text?.toString().orEmpty()
+            if (str.isEmpty()) return
+            val tvLoc = IntArray(2)
+            tv.getLocationInWindow(tvLoc)
+            val originX = (tvLoc[0] - rootLoc[0] + tv.totalPaddingLeft).toFloat()
+            val originY = (tvLoc[1] - rootLoc[1] + tv.totalPaddingTop).toFloat()
+            val layout = tv.layout
+            val tf = tv.typeface ?: activeTypeface
+            if (layout != null && layout.lineCount > 0) {
+                for (lineIdx in 0 until layout.lineCount) {
+                    val start = layout.getLineStart(lineIdx)
+                    val end = layout.getLineEnd(lineIdx).coerceAtMost(str.length)
+                    if (end <= start) continue
+                    val lineStr = str.substring(start, end).trimEnd('\n', '\r')
+                    if (lineStr.isNotEmpty()) {
+                        out.add(
+                            MatrixTakeoverView.SnapshotLine(
+                                text = lineStr,
+                                xPx = originX + layout.getLineLeft(lineIdx),
+                                baselineYPx = originY + layout.getLineBaseline(lineIdx),
+                                textSizePx = tv.textSize,
+                                color = tv.currentTextColor,
+                                typeface = tf,
+                            ),
+                        )
+                    }
+                }
+            } else {
+                val baseline = tv.baseline.takeIf { it > 0 }?.toFloat() ?: tv.textSize
+                out.add(
+                    MatrixTakeoverView.SnapshotLine(
+                        text = str,
+                        xPx = (tvLoc[0] - rootLoc[0] + tv.paddingLeft).toFloat(),
+                        baselineYPx = (tvLoc[1] - rootLoc[1]).toFloat() + baseline,
+                        textSizePx = tv.textSize,
+                        color = tv.currentTextColor,
+                        typeface = tf,
+                    ),
+                )
             }
-            .setOnCancelListener {
-                if (!chosen) onCancelled()
-            }
-            .create()
-        dialog.show()
-        DialogThemeStyler.styleAlertDialog(dialog, resolvedTheme.promptAccent)
+        }
+
+        for (i in 0 until binding.consoleRecyclerView.childCount) {
+            val child = binding.consoleRecyclerView.getChildAt(i) ?: continue
+            child.findViewById<TextView>(R.id.consoleLineText)?.let(::collectTextView)
+            child.findViewById<TextView>(R.id.bannerTitleText)?.let(::collectTextView)
+            child.findViewById<TextView>(R.id.bannerSubtitleText)?.let(::collectTextView)
+        }
+        collectTextView(binding.promptText)
+        collectTextView(binding.cmdInput)
+        return out
     }
 
     companion object {

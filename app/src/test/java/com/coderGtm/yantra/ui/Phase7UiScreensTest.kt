@@ -47,8 +47,10 @@ class Phase7UiScreensTest {
         val activity = controller.get()
         activity.findViewById<android.widget.EditText>(com.coderGtm.yantra.R.id.settingsUsernameInput)
             .setText("shiro_dev")
-        activity.findViewById<android.widget.CheckBox>(com.coderGtm.yantra.R.id.settingsEinkCheck)
+        activity.findViewById<android.widget.CompoundButton>(com.coderGtm.yantra.R.id.settingsEinkCheck)
             .isChecked = true
+        activity.findViewById<android.widget.CompoundButton>(com.coderGtm.yantra.R.id.settingsShowShiroCornerCheck)
+            .isChecked = false
         activity.findViewById<android.widget.EditText>(com.coderGtm.yantra.R.id.settingsAppLockPinInput)
             .setText("8899")
         activity.findViewById<android.widget.Button>(com.coderGtm.yantra.R.id.settingsSaveBtn)
@@ -56,6 +58,7 @@ class Phase7UiScreensTest {
 
         assertEquals("shiro_dev", app.prefs.username)
         assertTrue(app.prefs.disableBlinkingCursor)
+        assertFalse(app.prefs.showShiroCorner)
         assertTrue(AppLockGate.verifyPassword("8899", app.prefs.appLockPswd))
         assertFalse(AppLockGate.verifyPassword("0000", app.prefs.appLockPswd))
     }

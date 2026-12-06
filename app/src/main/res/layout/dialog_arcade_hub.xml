@@ -1,238 +1,268 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_shiro_dialog"
-    android:orientation="vertical"
-    android:padding="18dp">
+    android:background="@android:color/transparent"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:background="@drawable/bg_shiro_modal_shell"
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <TextView
-            android:id="@+id/arcadeHubTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="SHIRO ARCADE HUB"
-            android:textColor="#00E676"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/arcadeHubMuteBtn"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:minWidth="0dp"
-            android:text="SFX ON"
-            android:textColor="#4FC3F7"
-            android:textSize="12sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/arcadeHubCloseBtn"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:minWidth="0dp"
-            android:text="Close"
-            android:textColor="#B0BEC5"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Pick a native mini-game or run 'play &lt;snake|2048|wordle|ttt&gt;'"
-        android:textColor="#90A4AE"
-        android:textSize="12sp" />
-
-    <!-- Snake Card -->
-    <LinearLayout
-        android:id="@+id/cardSnake"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="#1A2228"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="14dp">
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_shiro_handle" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/arcadeHubTitle"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Snake"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:layout_weight="1"
+                android:text="Shiro Arcade"
+                android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
 
-            <TextView
-                android:id="@+id/snakeHubStats"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/arcadeHubMuteBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Best: 0 • 3 speeds + swipes"
-                android:textColor="#B0BEC5"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="SFX ON"
+                android:textColor="@color/shiro_accent_blue"
+                android:textSize="12sp" />
+
+            <Space
+                android:layout_width="8dp"
+                android:layout_height="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/arcadeHubCloseBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Close"
                 android:textSize="12sp" />
         </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PLAY ▶"
-            android:textColor="#00E676"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- 2048 Card -->
-    <LinearLayout
-        android:id="@+id/card2048"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="#1A2228"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="14dp">
+            android:layout_marginTop="4dp"
+            android:text="Pick a native mini-game or run 'play &lt;snake|2048|wordle|ttt&gt;'"
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/cardSnake"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_shiro_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Snake"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                <TextView
+                    android:id="@+id/snakeHubStats"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/source_code_pro"
+                    android:fontFeatureSettings="tnum"
+                    android:text="Best: 0 • 3 speeds + swipes"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="2048"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/g2048HubStats"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Best: 0 • Merge + Undo"
-                android:textColor="#B0BEC5"
+                android:background="@drawable/bg_shiro_pill"
+                android:fontFamily="@font/inter_semibold"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="Play"
+                android:textColor="@color/shiro_accent_green"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="PLAY ▶"
-            android:textColor="#FFD54F"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Wordle Card -->
-    <LinearLayout
-        android:id="@+id/cardWordle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="#1A2228"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="14dp">
-
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/card2048"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2048"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                <TextView
+                    android:id="@+id/g2048HubStats"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/source_code_pro"
+                    android:fontFeatureSettings="tnum"
+                    android:text="Best: 0 • Merge + Undo"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Wordle"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/wordleHubStats"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Wins: 0 • Streak: 0"
-                android:textColor="#B0BEC5"
+                android:background="@drawable/bg_shiro_pill"
+                android:fontFamily="@font/inter_semibold"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="Play"
+                android:textColor="@color/shiro_accent_gold"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="PLAY ▶"
-            android:textColor="#4FC3F7"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Tic-Tac-Toe Card -->
-    <LinearLayout
-        android:id="@+id/cardTtt"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="#1A2228"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="14dp">
-
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/cardWordle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Wordle"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                <TextView
+                    android:id="@+id/wordleHubStats"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/source_code_pro"
+                    android:fontFeatureSettings="tnum"
+                    android:text="Wins: 0 • Streak: 0"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tic-Tac-Toe"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tttHubStats"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="W 0 / D 0 / L 0 • Minimax AI"
-                android:textColor="#B0BEC5"
+                android:background="@drawable/bg_shiro_pill"
+                android:fontFamily="@font/inter_semibold"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="Play"
+                android:textColor="@color/shiro_accent_blue"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/cardTtt"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PLAY ▶"
-            android:textColor="#FF8A65"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
 
-</LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tic-Tac-Toe"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                <TextView
+                    android:id="@+id/tttHubStats"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/source_code_pro"
+                    android:fontFeatureSettings="tnum"
+                    android:text="W 0 / D 0 / L 0 • Minimax AI"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_shiro_pill"
+                android:fontFamily="@font/inter_semibold"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="Play"
+                android:textColor="@color/shiro_accent_coral"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

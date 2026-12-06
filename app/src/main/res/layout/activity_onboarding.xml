@@ -3,90 +3,131 @@
     android:id="@+id/onboardingRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0E0E0E">
+    android:background="@color/shiro_bg_canvas"
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:text="🐾 Welcome to Shiro CLI"
-            android:textColor="#00E676"
-            android:textSize="24sp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_pill"
+            android:fontFamily="@font/source_code_pro"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:text="PERSONAL PRO EDITION"
+            android:textColor="@color/shiro_accent_blue"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Minimalist native Kotlin terminal launcher — fast fuzzy launch, 19 palettes, Room-backed notes/todos, BYOK AI, G.U.P.T., and sandboxed Lua."
-            android:textColor="#B0BEC5"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/inter_semibold"
+            android:letterSpacing="-0.02"
+            android:text="Welcome to Shiro"
+            android:textColor="@color/shiro_text_title"
+            android:textSize="26sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/onboarding_subtitle"
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
             android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Terminal Username ($&lt;name&gt;&gt; )"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:text="TERMINAL IDENTITY"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
-        <EditText
-            android:id="@+id/onboardingUsernameInput"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="#1A1A1A"
-            android:hint="shiro"
-            android:inputType="textNoSuggestions"
-            android:padding="12dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Set your terminal username"
+                android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Used across your prompt banner and shell environment."
+                android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+
+            <EditText
+                android:id="@+id/onboardingUsernameInput"
+                style="@style/Widget.Shiro.InputField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/source_code_pro"
+                android:hint="@string/username_hint"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions"
+                android:singleLine="true" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="#161616"
-            android:fontFamily="monospace"
-            android:padding="14dp"
-            android:text="Quick Start:\n• Tap anywhere on canvas to type\n• 'launch spo' or tap a chip\n• 'list commands' for categorized guide\n• 'settings' for themes, AppLock, AI &amp; backup"
-            android:textColor="#CFD8DC"
-            android:textSize="13sp" />
+            android:layout_marginTop="24dp"
+            android:text="LAUNCHER &amp; SYSTEM SETUP"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
-        <Button
-            android:id="@+id/onboardingDefaultHomeBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Set Shiro as Default Home Launcher"
-            android:textColor="#00E676" />
-
-        <Button
-            android:id="@+id/onboardingPermissionsBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Review Optional Permissions (SCR-12)"
-            android:textColor="#FFFFFF" />
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <Button
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/onboardingDefaultHomeBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/set_default_launcher"
+                android:textColor="@color/shiro_accent_green" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/onboardingPermissionsBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/review_permissions" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/onboardingFinishBtn"
+            style="@style/Widget.Shiro.PrimaryButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:backgroundTint="#00E676"
-            android:text="Enter Shiro Terminal"
-            android:textColor="#000000"
-            android:textStyle="bold" />
-
+            android:layout_marginTop="24dp"
+            android:text="@string/finish_launch_terminal" />
     </LinearLayout>
 </ScrollView>

@@ -87,13 +87,13 @@ interface CommandHostCallbacks {
         onCancelled: () -> Unit,
     ) = Unit
     fun showTypoSuggestionChips(suggestions: List<String>, trailingArgs: String) = Unit
-    fun openShiroCompanion(mode: String = "greet") = Unit
+    fun playShiroStage(mode: String, petCount: Int = 0, speechLine: String = "") = Unit
     fun openArcadeHub() = Unit
     fun openSnakeGame() = Unit
     fun open2048Game() = Unit
     fun openWordleGame() = Unit
     fun openTttGame() = Unit
-    fun openMatrixOverlay() = Unit
+    fun startMatrixTakeover() = Unit
     fun openZenOverlay(minutes: Int, taskName: String = "") = Unit
     fun openGravityChaos() = Unit
     fun openBlackHoleOverlay() = Unit

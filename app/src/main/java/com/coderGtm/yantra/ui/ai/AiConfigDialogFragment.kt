@@ -1,8 +1,11 @@
 package com.coderGtm.yantra.ui.ai
 
-import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
@@ -12,8 +15,8 @@ import com.coderGtm.yantra.YantraApplication
 import com.coderGtm.yantra.ai.AiClient
 import com.coderGtm.yantra.ai.AiProvider
 import com.coderGtm.yantra.databinding.DialogAiConfigBinding
+import com.coderGtm.yantra.theme.ThemeRegistry
 import com.coderGtm.yantra.ui.DialogThemeStyler
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
  * SCR-11: BYOK AI Provider, Model & Android Keystore API Key Manager.
@@ -23,11 +26,36 @@ class AiConfigDialogFragment : DialogFragment() {
     private var _binding: DialogAiConfigBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogAiConfigBinding.inflate(layoutInflater)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = DialogAiConfigBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         val app = requireActivity().application as YantraApplication
         val prefs = app.prefs
         val keyStore = app.aiKeyStore
+        val resolved = ThemeRegistry.resolveActivePalette(prefs)
+
+        DialogThemeStyler.stylePrimaryCta(binding.aiSaveBtn, resolved.promptAccent)
+        DialogThemeStyler.styleSecondaryPill(binding.aiClearKeyBtn)
+        DialogThemeStyler.styleSecondaryPill(binding.aiCloseBtn)
 
         val providers = AiProvider.entries
         val spinnerAdapter = ArrayAdapter(
@@ -47,64 +75,50 @@ class AiConfigDialogFragment : DialogFragment() {
         fun updateKeyStatus(provider: AiProvider) {
             val saved = keyStore.hasApiKey(provider.id)
             binding.aiKeyStatusText.text = if (saved) {
-                "Key saved securely in Keystore for ${provider.displayName}."
+                "Key stored securely in Android Keystore for ${provider.displayName}."
             } else {
-                "No key stored yet for ${provider.displayName}."
+                "No API key stored yet for ${provider.displayName}."
             }
             binding.aiKeyStatusText.setTextColor(if (saved) 0xFF00E676.toInt() else 0xFFFFB74D.toInt())
         }
 
         updateKeyStatus(providers[initialIndex])
         binding.aiProviderSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 updateKeyStatus(providers[pos])
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
 
-        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Shiro_AlertDialog)
-            .setTitle("BYOK AI Config (SCR-11)")
-            .setView(binding.root)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val selected = providers[binding.aiProviderSpinner.selectedItemPosition.coerceIn(0, providers.lastIndex)]
-                val baseUrl = binding.aiBaseUrlInput.text?.toString().orEmpty().trim()
-                if (baseUrl.isNotEmpty() && !AiClient.isValidCustomEndpoint(baseUrl)) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Custom endpoint must use https:// or localhost.",
-                        Toast.LENGTH_LONG,
-                    ).show()
-                    return@setPositiveButton
-                }
-                prefs.aiProvider = selected.id
-                prefs.aiModel = binding.aiModelInput.text?.toString().orEmpty().trim()
-                prefs.aiBaseUrl = baseUrl
-                val rawKey = binding.aiApiKeyInput.text?.toString().orEmpty().trim()
-                if (rawKey.isNotEmpty()) {
-                    runCatching { keyStore.setApiKey(selected.id, rawKey) }
-                        .onFailure {
-                            Toast.makeText(
-                                requireContext(),
-                                "Keystore unavailable: ${it.message}",
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        }
-                }
-                Toast.makeText(requireContext(), "Saved AI config (${selected.displayName}).", Toast.LENGTH_SHORT).show()
+        binding.aiSaveBtn.setOnClickListener {
+            val selected = providers[binding.aiProviderSpinner.selectedItemPosition.coerceIn(0, providers.lastIndex)]
+            val baseUrl = binding.aiBaseUrlInput.text?.toString().orEmpty().trim()
+            if (baseUrl.isNotEmpty() && !AiClient.isValidCustomEndpoint(baseUrl)) {
+                Toast.makeText(requireContext(), "Custom endpoint must use https:// or localhost.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
             }
-            .setNeutralButton("Clear Key") { _, _ ->
-                val selected = providers[binding.aiProviderSpinner.selectedItemPosition.coerceIn(0, providers.lastIndex)]
-                keyStore.clearApiKey(selected.id)
-                Toast.makeText(requireContext(), "Cleared ${selected.displayName} key.", Toast.LENGTH_SHORT).show()
+            prefs.aiProvider = selected.id
+            prefs.aiModel = binding.aiModelInput.text?.toString().orEmpty().trim()
+            prefs.aiBaseUrl = baseUrl
+            val rawKey = binding.aiApiKeyInput.text?.toString().orEmpty().trim()
+            if (rawKey.isNotEmpty()) {
+                runCatching { keyStore.setApiKey(selected.id, rawKey) }
+                    .onFailure {
+                        Toast.makeText(requireContext(), "Keystore unavailable: ${it.message}", Toast.LENGTH_LONG).show()
+                    }
             }
-            .setNegativeButton(R.string.close, null)
-            .create()
-
-        dialog.setOnShowListener {
-            DialogThemeStyler.styleAlertDialog(dialog, 0xFFFFFFFF.toInt())
+            Toast.makeText(requireContext(), "Saved AI config (${selected.displayName}).", Toast.LENGTH_SHORT).show()
+            dismiss()
         }
-        return dialog
+
+        binding.aiClearKeyBtn.setOnClickListener {
+            val selected = providers[binding.aiProviderSpinner.selectedItemPosition.coerceIn(0, providers.lastIndex)]
+            keyStore.clearApiKey(selected.id)
+            updateKeyStatus(selected)
+            Toast.makeText(requireContext(), "Cleared ${selected.displayName} key.", Toast.LENGTH_SHORT).show()
+        }
+        binding.aiCloseBtn.setOnClickListener { dismiss() }
     }
 
     override fun onDestroyView() {

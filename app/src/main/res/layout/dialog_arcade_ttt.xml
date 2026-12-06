@@ -2,14 +2,24 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_shiro_dialog">
+    android:background="@android:color/transparent"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_shiro_modal_shell"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_shiro_handle" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,74 +32,86 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="TIC-TAC-TOE"
-                android:textColor="#FF8A65"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:text="Tic-Tac-Toe"
+                android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tttMuteBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:minHeight="34dp"
                 android:minWidth="0dp"
+                android:paddingHorizontal="10dp"
                 android:text="SFX"
+                android:textColor="@color/shiro_accent_blue"
                 android:textSize="11sp" />
+
+            <Space
+                android:layout_width="6dp"
+                android:layout_height="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tttCloseBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:minHeight="34dp"
                 android:minWidth="0dp"
+                android:paddingHorizontal="10dp"
                 android:text="Close"
-                android:textColor="#B0BEC5"
                 android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
             android:gravity="center"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tttUnbeatableBtn"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:minHeight="38dp"
                 android:text="Unbeatable"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tttCasualBtn"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="4dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:minHeight="38dp"
                 android:text="Casual"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tttScoreboardText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_pill"
+            android:fontFamily="@font/source_code_pro"
+            android:fontFeatureSettings="tnum"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"
             android:text="Wins: 0   Draws: 0   Losses: 0"
-            android:textColor="#FFD54F"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textColor="@color/shiro_accent_gold"
+            android:textSize="11sp" />
 
         <com.coderGtm.yantra.arcade.TicTacToeCanvasView
             android:id="@+id/tttCanvasView"
-            android:layout_width="270dp"
-            android:layout_height="270dp"
-            android:layout_marginTop="10dp" />
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:layout_marginTop="12dp" />
 
         <TextView
             android:id="@+id/tttStatusText"
@@ -97,15 +119,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="Your turn (X) — tap any square"
-            android:textColor="#FFFFFF"
+            android:textAppearance="@style/TextAppearance.Shiro.RowTitle"
             android:textSize="13sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/tttPlayAgainBtn"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Shiro.PrimaryButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="40dp"
+            android:paddingHorizontal="20dp"
             android:text="Play Again"
             android:textSize="12sp" />
     </LinearLayout>
@@ -116,5 +140,4 @@
         android:layout_height="match_parent"
         android:clickable="false"
         android:focusable="false" />
-
 </FrameLayout>

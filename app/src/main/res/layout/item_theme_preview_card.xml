@@ -3,7 +3,9 @@
     android:id="@+id/previewCardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_margin="5dp"
+    android:background="@drawable/bg_shiro_card"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -18,67 +20,137 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_semibold"
+            android:maxLines="1"
+            android:text="Shiro Signature"
+            android:textColor="@color/shiro_text_title"
+            android:textSize="13sp" />
 
         <TextView
-            android:id="@+id/previewCardCategory"
+            android:id="@+id/previewCardActiveBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="11sp" />
+            android:layout_marginStart="6dp"
+            android:fontFamily="@font/source_code_pro"
+            android:fontFeatureSettings="tnum"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="✓"
+            android:textColor="@color/shiro_bg_canvas"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/previewCardCmd"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:fontFamily="monospace"
-        android:text="$shiro> launch shiro"
-        android:textSize="12sp"
-        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/previewCardStdout"
+            android:id="@+id/previewCardCategory"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="monospace"
-            android:text="stdout"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_regular"
+            android:maxLines="1"
+            android:text="Signature"
+            android:textColor="@color/shiro_text_secondary"
             android:textSize="11sp" />
 
-        <TextView
-            android:id="@+id/previewCardSuccess"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="monospace"
-            android:text="ok"
-            android:textSize="11sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/previewCardError"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="monospace"
-            android:text="err"
-            android:textSize="11sp" />
+            <View
+                android:id="@+id/swatchDotPrompt"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="4dp" />
 
-        <TextView
-            android:id="@+id/previewCardWarning"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="monospace"
-            android:text="warn"
-            android:textSize="11sp" />
+            <View
+                android:id="@+id/swatchDotSuccess"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="4dp" />
+
+            <View
+                android:id="@+id/swatchDotError"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="4dp" />
+
+            <View
+                android:id="@+id/swatchDotWarning"
+                android:layout_width="8dp"
+                android:layout_height="8dp" />
+        </LinearLayout>
     </LinearLayout>
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/previewCardCmd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/source_code_pro"
+            android:maxLines="1"
+            android:text="$ shiro> ls"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/previewCardStdout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/source_code_pro"
+            android:maxLines="1"
+            android:text="notes.md  apps/"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/previewCardSuccess"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/source_code_pro"
+                android:text="ok"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/previewCardWarning"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/source_code_pro"
+                android:text="warn"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/previewCardError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/source_code_pro"
+                android:text="err"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

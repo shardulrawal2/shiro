@@ -3,8 +3,10 @@ package com.coderGtm.yantra.arcade
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -36,6 +38,14 @@ class TicTacToeDialogFragment : DialogFragment() {
         setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -52,6 +62,15 @@ class TicTacToeDialogFragment : DialogFragment() {
         val resolved = ThemeRegistry.resolveActivePalette(prefs)
 
         binding.tttTitleText.setTextColor(resolved.promptAccent)
+        val density = resources.displayMetrics.density
+        val boardPx = minOf(
+            (260f * density).toInt(),
+            (resources.displayMetrics.widthPixels - (96f * density).toInt()).coerceAtLeast((190f * density).toInt()),
+        )
+        binding.tttCanvasView.layoutParams = binding.tttCanvasView.layoutParams.apply {
+            width = boardPx
+            height = boardPx
+        }
         binding.tttCanvasView.applyTheme(
             xColor = resolved.success,
             oColor = resolved.error,

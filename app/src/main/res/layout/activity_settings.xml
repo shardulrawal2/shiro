@@ -1,258 +1,1147 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212">
+    android:background="@color/shiro_bg_canvas"
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="28dp">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
+                    android:letterSpacing="-0.02"
+                    android:text="@string/settings_title"
+                    android:textColor="@color/shiro_text_title"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Personal Pro • Shell, Companion &amp; Privacy"
+                    android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingsCancelBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/close" />
+        </LinearLayout>
+
+        <!-- SECTION 1: TERMINAL & IDENTITY -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Shiro Settings Hub (SCR-03)"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:text="TERMINAL &amp; IDENTITY"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="PROMPT USERNAME"
+                        android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+                    <EditText
+                        android:id="@+id/settingsUsernameInput"
+                        style="@style/Widget.Shiro.InputField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:hint="shiro"
+                        android:importantForAutofill="no"
+                        android:inputType="textNoSuggestions"
+                        android:singleLine="true" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="10dp"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="SIZE (PT)"
+                        android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+                    <EditText
+                        android:id="@+id/settingsFontSizeInput"
+                        style="@style/Widget.Shiro.InputField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:fontFeatureSettings="tnum"
+                        android:hint="16"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:singleLine="true" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Switch row: Show CWD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Show CWD in prompt"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Display current directory path before $shiro&gt;"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsShowCwdCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Switch row: E-Ink Cursor -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Disable blinking cursor"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Static cursor optimized for E-Ink &amp; long reads"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsEinkCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Switch row: Fullscreen -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Immersive fullscreen"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hide OS status bar on launcher canvas"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsFullscreenCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Locale Chooser Row -->
+            <LinearLayout
+                android:id="@+id/settingsLocaleBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="12dp"
+                android:paddingBottom="4dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Command &amp; Weather Locale"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Preferred region tag for forecasts &amp; dates"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/settingsLocaleBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_shiro_pill"
+                    android:fontFamily="@font/source_code_pro"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="en-US"
+                    android:textColor="@color/shiro_accent_blue"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- SECTION 2: INTERACTION & COMPANION -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="── PROMPT &amp; TERMINAL ──"
-            android:textColor="#00E676"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:text="INTERACTION &amp; COMPANION"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
-        <EditText
-            android:id="@+id/settingsUsernameInput"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="#1E1E1E"
-            android:hint="Prompt username (default: shiro)"
-            android:inputType="textNoSuggestions"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="4dp">
 
-        <EditText
-            android:id="@+id/settingsFontSizeInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#1E1E1E"
-            android:hint="Font size in sp (10–32, default: 16)"
-            android:inputType="number"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
 
-        <CheckBox
-            android:id="@+id/settingsFullscreenCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Fullscreen (hide status bar)"
-            android:textColor="#FFFFFF" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
 
-        <CheckBox
-            android:id="@+id/settingsShowCwdCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Show current directory in prompt"
-            android:textColor="#FFFFFF" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Show Shiro corner companion"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
 
-        <CheckBox
-            android:id="@+id/settingsEinkCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="E-Ink Static Cursor (disable blinking &amp; animations)"
-            android:textColor="#FFFFFF" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dock live puppy in top-left terminal corner (default on)"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
 
-        <CheckBox
-            android:id="@+id/settingsRecencySortCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Sort apps by Recency (uncheck for Alphabetical)"
-            android:textColor="#FFFFFF" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsShowShiroCornerCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
 
-        <CheckBox
-            android:id="@+id/settingsHideKeyboardCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Hide keyboard after command submit"
-            android:textColor="#FFFFFF" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
 
-        <CheckBox
-            android:id="@+id/settingsAutoScrollCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Auto-scroll to latest output"
-            android:textColor="#FFFFFF" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
 
-        <CheckBox
-            android:id="@+id/settingsAutoExecCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Auto-launch complete suggestions"
-            android:textColor="#FFFFFF" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
 
-        <CheckBox
-            android:id="@+id/settingsArrowKeysCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Show ▲ ▼ history arrow controls"
-            android:textColor="#FFFFFF" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sort apps by recency"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Promote recently launched apps in bar results"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsRecencySortCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hide keyboard on Enter"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Automatically dismiss IME after executing command"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsHideKeyboardCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Auto-scroll on new output"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Snap terminal stream to newest output line"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsAutoScrollCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Instant suggestion execution"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Run tapped chips immediately without pressing Enter"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsAutoExecCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Navigation arrow keys"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="History &amp; cursor movement buttons next to input"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsArrowKeysCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- SECTION 3: GESTURES & STARTUP -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="── GESTURES &amp; INTEGRATIONS ──"
-            android:textColor="#00E676"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:text="GESTURES, STARTUP &amp; APPLOCK"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
-        <EditText
-            android:id="@+id/settingsSwipeLeftInput"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="#1E1E1E"
-            android:hint="Swipe Left command (optional)"
-            android:inputType="textNoSuggestions"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <EditText
-            android:id="@+id/settingsSwipeRightInput"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="SWIPE LEFT"
+                        android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+                    <EditText
+                        android:id="@+id/settingsSwipeLeftInput"
+                        style="@style/Widget.Shiro.InputField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:hint="open camera"
+                        android:importantForAutofill="no"
+                        android:inputType="textNoSuggestions"
+                        android:singleLine="true" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="10dp"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="SWIPE RIGHT"
+                        android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+                    <EditText
+                        android:id="@+id/settingsSwipeRightInput"
+                        style="@style/Widget.Shiro.InputField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/source_code_pro"
+                        android:hint="apps"
+                        android:importantForAutofill="no"
+                        android:inputType="textNoSuggestions"
+                        android:singleLine="true" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="NEWS READER URL"
+                android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+            <EditText
+                android:id="@+id/settingsNewsInput"
+                style="@style/Widget.Shiro.InputField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/source_code_pro"
+                android:hint="https://news.google.com/"
+                android:importantForAutofill="no"
+                android:inputType="textUri|textNoSuggestions"
+                android:singleLine="true" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Execute init script on startup"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Auto-run startup init file when launcher boots"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settingsInitEnabledCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="APPLOCK PIN OVERRIDE"
+                android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
+
+            <EditText
+                android:id="@+id/settingsAppLockPinInput"
+                style="@style/Widget.Shiro.InputField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Blank keeps current PIN (stored salted)"
+                android:importantForAutofill="no"
+                android:inputType="numberPassword"
+                android:singleLine="true" />
+        </LinearLayout>
+
+        <!-- SECTION 4: CUSTOMIZATION & TOOLS -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#1E1E1E"
-            android:hint="Swipe Right command (optional)"
-            android:inputType="textNoSuggestions"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+            android:layout_marginTop="24dp"
+            android:text="CUSTOMIZATION &amp; TOOLS"
+            android:textAppearance="@style/TextAppearance.Shiro.SectionHeader" />
 
-        <EditText
-            android:id="@+id/settingsNewsInput"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#1E1E1E"
-            android:hint="News URL (https://...)"
-            android:inputType="textUri|textNoSuggestions"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_card"
+            android:orientation="vertical">
 
-        <CheckBox
-            android:id="@+id/settingsInitEnabledCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Run 'init' Lua script on cold launch"
-            android:textColor="#FFFFFF" />
+            <!-- Theme Gallery -->
+            <LinearLayout
+                android:id="@+id/settingsThemesBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
-        <EditText
-            android:id="@+id/settingsAppLockPinInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#1E1E1E"
-            android:hint="Set AppLock fallback password (leave blank to keep)"
-            android:inputType="textPassword|textNoSuggestions"
-            android:padding="10dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#78909C" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_palette"
+                    app:tint="@color/shiro_accent_blue" />
 
-        <Button
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Theme Gallery &amp; Studio"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Design movements, retro CRTs &amp; custom 8-slot"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/settingsThemeBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_shiro_pill"
+                    android:fontFamily="@font/source_code_pro"
+                    android:maxWidth="108dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="#0"
+                    android:textColor="@color/shiro_accent_blue"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="50dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Font Picker -->
+            <LinearLayout
+                android:id="@+id/settingsFontsBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_font"
+                    app:tint="@color/shiro_accent_green" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Terminal Font"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bundled, Google Fonts &amp; custom TTF/OTF"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/settingsFontBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_shiro_pill"
+                    android:fontFamily="@font/source_code_pro"
+                    android:maxWidth="108dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="Source"
+                    android:textColor="@color/shiro_accent_green"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="50dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Wallpaper -->
+            <LinearLayout
+                android:id="@+id/settingsWallpaperBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_wallpaper"
+                    app:tint="@color/shiro_accent_blue" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Wallpaper &amp; Canvas"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Crop photo, curated random, or solid ink canvas"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/settingsWallpaperBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_shiro_pill"
+                    android:fontFamily="@font/source_code_pro"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="Solid"
+                    android:textColor="@color/shiro_text_secondary"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="50dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- BYOK AI -->
+            <LinearLayout
+                android:id="@+id/settingsAiBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_ai"
+                    app:tint="@color/shiro_accent_blue" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BYOK AI Provider"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Encrypted Keystore API keys &amp; model selection"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/settingsAiBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_shiro_pill"
+                    android:fontFamily="@font/source_code_pro"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="openai"
+                    android:textColor="@color/shiro_accent_blue"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="50dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Backup -->
+            <LinearLayout
+                android:id="@+id/settingsBackupBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_backup"
+                    app:tint="@color/shiro_accent_green" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Encrypted Backup &amp; Restore"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Export/import .shiro vault snapshots"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="50dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Permissions -->
+            <LinearLayout
+                android:id="@+id/settingsPermissionsBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_shield"
+                    app:tint="@color/shiro_accent_gold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Permissions &amp; Access"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Runtime grants, Accessibility lock &amp; DND policy"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="50dp"
+                android:background="@drawable/bg_shiro_divider" />
+
+            <!-- Onboarding -->
+            <LinearLayout
+                android:id="@+id/settingsOnboardingBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_code"
+                    app:tint="@color/shiro_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Setup Wizard &amp; Default Home"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Re-run ROLE_HOME launcher walkthrough"
+                        android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shiro_chevron"
+                    app:tint="@color/shiro_text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/settingsSaveBtn"
+            style="@style/Widget.Shiro.PrimaryButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#00E676"
-            android:text="Save Settings"
-            android:textColor="#000000"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="── TOOLS &amp; SCREENS ──"
-            android:textColor="#00E676"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/settingsThemesBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Theme Designer (SCR-04)"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/settingsFontsBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Fonts &amp; Importer (SCR-06)"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/settingsWallpaperBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Wallpaper Cropper (SCR-08)"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/settingsPermissionsBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Permissions &amp; Screen Lock (SCR-12)"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/settingsBackupBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Encrypted Backup &amp; Restore (SCR-13)"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/settingsAiBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="BYOK AI Config (SCR-11)"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/settingsOnboardingBtn"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Replay Onboarding Setup (SCR-02)"
-            android:textColor="#B0BEC5" />
-
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_save" />
     </LinearLayout>
 </ScrollView>

@@ -284,16 +284,16 @@ class WallpaperCropActivity : AppCompatActivity() {
 
         internal fun buildDarkUCropOptions(prefs: YantraPrefs): UCrop.Options {
             val active = ThemeRegistry.resolveActivePalette(prefs)
-            val accent = if (active.palette.isDark) active.success else 0xFF00E676.toInt()
+            val accent = if (active.palette.isDark) active.success else 0xFF4FC3F7.toInt()
             return UCrop.Options().apply {
                 setCompressionFormat(Bitmap.CompressFormat.JPEG)
                 setCompressionQuality(92)
-                setToolbarColor(0xFF121212.toInt())
-                setStatusBarColor(0xFF000000.toInt())
-                setRootViewBackgroundColor(0xFF121212.toInt())
-                setToolbarWidgetColor(0xFFFFFFFF.toInt())
+                setToolbarColor(0xFF10141C.toInt())
+                setStatusBarColor(0xFF080A0F.toInt())
+                setRootViewBackgroundColor(0xFF080A0F.toInt())
+                setToolbarWidgetColor(0xFFF8FAFC.toInt())
                 setActiveControlsWidgetColor(accent)
-                setDimmedLayerColor(0xCC000000.toInt())
+                setDimmedLayerColor(0xD8080A0F.toInt())
                 setToolbarTitle("Crop Shiro Wallpaper")
             }
         }

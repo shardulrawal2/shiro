@@ -3,7 +3,7 @@
     android:id="@+id/zenRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#05080D"
+    android:background="@color/shiro_bg_canvas"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="28dp">
@@ -12,9 +12,10 @@
         android:id="@+id/zenClockText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="monospace"
+        android:fontFamily="@font/source_code_pro"
+        android:fontFeatureSettings="tnum"
         android:text="00:00"
-        android:textColor="#ECEFF4"
+        android:textColor="@color/shiro_text_title"
         android:textSize="48sp"
         android:textStyle="bold" />
 
@@ -23,16 +24,16 @@
         android:layout_width="84dp"
         android:layout_height="84dp"
         android:layout_marginTop="28dp"
-        android:background="@drawable/bg_shiro_dialog" />
+        android:background="@drawable/bg_shiro_pill" />
 
     <TextView
         android:id="@+id/zenBreathText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:fontFamily="monospace"
+        android:fontFamily="@font/inter_medium"
         android:text="Inhale deeply..."
-        android:textColor="#88C0D0"
+        android:textColor="@color/shiro_accent_blue"
         android:textSize="16sp" />
 
     <TextView
@@ -40,18 +41,17 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:fontFamily="monospace"
+        android:fontFamily="@font/source_code_pro"
+        android:fontFeatureSettings="tnum"
         android:text="Focus 25:00"
-        android:textColor="#90A4AE"
+        android:textColor="@color/shiro_text_secondary"
         android:textSize="14sp" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/zenExitBtn"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.Shiro.SecondaryPillButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:text="Exit Zen Mode"
-        android:textColor="#FFFFFF" />
-
+        android:text="Exit Zen Mode" />
 </LinearLayout>

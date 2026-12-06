@@ -60,6 +60,8 @@ class YantraPrefsTest {
         assertTrue(prefs.autoScrollOnOutput)
         assertEquals(0, prefs.shiroPetCount)
         assertEquals(0, prefs.snakeHighScore)
+        assertTrue(prefs.showShiroCorner)
+        assertFalse(prefs.isKonamiActive)
     }
 
     @Test

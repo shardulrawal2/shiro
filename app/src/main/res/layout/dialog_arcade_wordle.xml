@@ -2,14 +2,24 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_shiro_dialog">
+    android:background="@android:color/transparent"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_shiro_modal_shell"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_shiro_handle" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,39 +32,48 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="WORDLE"
-                android:textColor="#4FC3F7"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:text="Wordle"
+                android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
 
             <TextView
                 android:id="@+id/wordleStatsText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_shiro_pill"
+                android:fontFamily="@font/source_code_pro"
+                android:fontFeatureSettings="tnum"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
                 android:text="Wins: 0  Streak: 0"
-                android:textColor="#FFD54F"
+                android:textColor="@color/shiro_accent_gold"
                 android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/wordleMuteBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
                 android:minWidth="0dp"
-                android:paddingHorizontal="6dp"
+                android:paddingHorizontal="10dp"
                 android:text="SFX"
+                android:textColor="@color/shiro_accent_blue"
                 android:textSize="11sp" />
+
+            <Space
+                android:layout_width="6dp"
+                android:layout_height="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/wordleCloseBtn"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Shiro.SecondaryPillButton"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
                 android:minWidth="0dp"
-                android:paddingHorizontal="6dp"
+                android:paddingHorizontal="10dp"
                 android:text="Close"
-                android:textColor="#B0BEC5"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -62,7 +81,7 @@
             android:id="@+id/wordleBoardContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:gravity="center"
             android:orientation="vertical" />
 
@@ -70,26 +89,26 @@
             android:id="@+id/wordleMessageText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:text="Guess the 5-letter word in 6 tries."
-            android:textColor="#CFD8DC"
-            android:textSize="12sp" />
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle" />
 
-        <!-- Built-in QWERTY keyboard -->
         <LinearLayout
             android:id="@+id/wordleKeyboardContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:gravity="center"
             android:orientation="vertical" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/wordleNewWordBtn"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Shiro.PrimaryButton"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="40dp"
+            android:paddingHorizontal="20dp"
             android:text="New Word"
             android:textSize="12sp" />
     </LinearLayout>
@@ -100,5 +119,4 @@
         android:layout_height="match_parent"
         android:clickable="false"
         android:focusable="false" />
-
 </FrameLayout>

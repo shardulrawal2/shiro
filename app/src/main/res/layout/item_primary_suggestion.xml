@@ -2,11 +2,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#121212"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_shiro_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingVertical="6dp">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp">
 
     <TextView
         android:id="@+id/dragHandle"
@@ -14,7 +15,7 @@
         android:layout_height="32dp"
         android:gravity="center"
         android:text="≡"
-        android:textColor="#B0BEC5"
+        android:textColor="@color/shiro_text_secondary"
         android:textSize="20sp" />
 
     <LinearLayout
@@ -28,15 +29,17 @@
             android:id="@+id/tokenNameText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
+            android:fontFamily="@font/source_code_pro"
+            android:textColor="@color/shiro_text_primary"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tokenTypeText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#B0BEC5"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -44,5 +47,4 @@
         android:id="@+id/visibleSwitch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
-
 </LinearLayout>

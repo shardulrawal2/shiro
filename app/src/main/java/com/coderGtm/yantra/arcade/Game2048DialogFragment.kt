@@ -3,6 +3,7 @@ package com.coderGtm.yantra.arcade
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue
@@ -43,6 +44,14 @@ class Game2048DialogFragment : DialogFragment() {
         setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -59,7 +68,15 @@ class Game2048DialogFragment : DialogFragment() {
         val prefs = app.prefs
         val resolved = ThemeRegistry.resolveActivePalette(prefs)
         binding.g2048TitleText.setTextColor(resolved.promptAccent)
-
+        val density = resources.displayMetrics.density
+        val boardPx = minOf(
+            (290f * density).toInt(),
+            (resources.displayMetrics.widthPixels - (84f * density).toInt()).coerceAtLeast((210f * density).toInt()),
+        )
+        binding.g2048BoardGrid.layoutParams = binding.g2048BoardGrid.layoutParams.apply {
+            width = boardPx
+            height = boardPx
+        }
         buildGridCells()
 
         fun renderBoard(popIndices: Set<Int> = emptySet()) {

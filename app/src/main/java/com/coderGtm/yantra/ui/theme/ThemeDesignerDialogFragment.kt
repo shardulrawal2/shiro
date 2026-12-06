@@ -1,6 +1,9 @@
 package com.coderGtm.yantra.ui.theme
 
 import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -36,8 +39,17 @@ class ThemeDesignerDialogFragment : DialogFragment() {
     private var suppressWatcher = false
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        setStyle(STYLE_NORMAL, R.style.Theme_Yantra_Dialog)
+        setStyle(STYLE_NO_TITLE, R.style.Theme_Yantra_Dialog)
         return super.onCreateDialog(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val maxHeight = (resources.displayMetrics.heightPixels * 0.88f).toInt().coerceAtLeast(520)
+        dialog?.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, maxHeight)
+        }
     }
 
     override fun onCreateView(
@@ -52,7 +64,7 @@ class ThemeDesignerDialogFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefs = (requireActivity().application as YantraApplication).prefs
-        DialogThemeStyler.applyDarkDialogContainer(binding.root)
+        DialogThemeStyler.applyDarkDialogContainer(binding.themeDesignerShell)
         loadInitialSlots()
         buildSlotRows()
         refreshLivePreview()
@@ -175,7 +187,13 @@ class ThemeDesignerDialogFragment : DialogFragment() {
 
     private fun updateRowSwatch(rowBinding: ItemThemeSlotBinding, hex: String) {
         val normalized = ThemeRegistry.normalizeHexColor(hex) ?: return
-        rowBinding.colorSwatch.setBackgroundColor(ThemeRegistry.parseHexColorToArgb(normalized))
+        val density = rowBinding.root.resources.displayMetrics.density
+        rowBinding.colorSwatch.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 10f * density
+            setColor(ThemeRegistry.parseHexColorToArgb(normalized))
+            setStroke((1f * density).toInt().coerceAtLeast(1), DialogThemeStyler.DIVIDER_COLOR)
+        }
     }
 
     private fun refreshLivePreview() {
@@ -187,7 +205,13 @@ class ThemeDesignerDialogFragment : DialogFragment() {
                 ThemeRegistry.parseHexColorToArgb(ThemeRegistry.DEFAULT_THEME.slots[idx])
             }
         }
-        binding.livePreviewCard.setBackgroundColor(parsed[ThemeRegistry.SLOT_BACKGROUND])
+        val density = binding.livePreviewCard.resources.displayMetrics.density
+        binding.livePreviewCard.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 16f * density
+            setColor(parsed[ThemeRegistry.SLOT_BACKGROUND])
+            setStroke((1f * density).toInt().coerceAtLeast(1), DialogThemeStyler.DIVIDER_COLOR)
+        }
         binding.previewCommand.setTextColor(parsed[ThemeRegistry.SLOT_COMMAND_ECHO])
         binding.previewSuggestionChip.setTextColor(parsed[ThemeRegistry.SLOT_SUGGESTIONS])
         binding.previewPrompt.setTextColor(parsed[ThemeRegistry.SLOT_PROMPT_ACCENT])

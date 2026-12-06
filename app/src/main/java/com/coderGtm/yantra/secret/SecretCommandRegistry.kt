@@ -107,19 +107,29 @@ private class NukeCommand : CommandHandler {
 private class KonamiCommand : CommandHandler {
     override val name = "konami"
     override val category = "Secret"
-    override val summary = "Unlock secret Golden Shiro theme"
-    override val usage = "konami"
+    override val summary = "Toggle secret Golden Shiro theme"
+    override val usage = "konami [off]"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        ctx.prefs.theme = ThemeRegistry.SECRET_GOLDEN_SHIRO_ID
-        if (!ctx.prefs.userNamePrefix.contains("\u265B")) {
-            ctx.prefs.userNamePrefix = "\u265B "
+        val arg = ast.positionalArgs.firstOrNull()?.lowercase()?.trim()
+        if (arg == "off" || (ctx.prefs.isKonamiActive && arg.isNullOrEmpty())) {
+            if (!ctx.prefs.deactivateKonami()) {
+                return CommandOutcome.info("Golden Shiro is not active.")
+            }
+            withContext(Dispatchers.Main.immediate) {
+                ctx.host.refreshAppearance()
+            }
+            return CommandOutcome.success("Golden Shiro deactivated. Restored your previous theme.")
         }
+
+        ctx.prefs.activateKonami(ThemeRegistry.SECRET_GOLDEN_SHIRO_ID)
         ShiroSoundEngine.playKonamiFanfare(false)
         withContext(Dispatchers.Main.immediate) {
             ctx.host.refreshAppearance()
             ctx.host.triggerKonamiCelebration()
         }
-        return CommandOutcome.success("\u265B SECRET UNLOCKED: Golden Shiro theme + Crown prompt active!")
+        return CommandOutcome.success(
+            "\u265B GOLDEN SHIRO UNLOCKED! Type 'konami' again anytime to restore your previous theme.",
+        )
     }
 }
