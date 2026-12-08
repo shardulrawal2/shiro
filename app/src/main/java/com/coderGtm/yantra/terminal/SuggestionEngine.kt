@@ -37,14 +37,14 @@ object SuggestionEngine {
     val COMPLETE_ZERO_ARG_PRIMARY_COMMANDS: Set<String> = setOf(
         "clear", "sysinfo", "battery", "flash", "lock", "location", "quote", "bored",
         "speedtest", "settings", "config", "themes", "fonts", "suggestions", "permissions",
-        "backup", "tutorial", "shiro", "matrix", "list", "help", "time", "pwd", "ls",
+        "backup", "tutorial", "shiro", "matrix", "list", "help", "time", "pwd", "ls", "todo", "play",
     )
 
     private val COMPLETE_SECONDARY_ARG_PAIRS: Map<String, Set<String>> = mapOf(
         "list" to setOf("apps", "apps -p", "contacts", "aliases", "themes", "todos", "commands"),
         "battery" to setOf("-bar"),
         "weather" to setOf("-aqi", "-d", "-f"),
-        "todo" to setOf("ls", "clear"),
+        "todo" to setOf("ui", "ls", "clear"),
         "notes" to setOf("ls"),
         "flash" to setOf("on", "off"),
         "music" to setOf("play", "pause", "next", "prev"),
@@ -52,7 +52,7 @@ object SuggestionEngine {
         "bg" to setOf("pick", "random", "system"),
         "scripts" to setOf("ls"),
         "init" to setOf("run", "edit", "on", "off"),
-        "play" to setOf("snake", "2048", "wordle", "ttt"),
+        "play" to setOf("orbit", "flux", "snake", "2048", "wordle", "ttt"),
         "zen" to setOf("25", "15", "45", "60"),
         "vibe" to setOf("shiro", "chill", "hype", "retro", "heartbeat", "cyber", "list"),
     )
@@ -73,7 +73,7 @@ object SuggestionEngine {
         "list" to listOf("apps", "apps -p", "contacts", "aliases", "themes", "todos", "commands"),
         "battery" to listOf("-bar"),
         "weather" to listOf("-aqi", "-d", "-f"),
-        "todo" to listOf("add", "ls", "done", "rm", "clear"),
+        "todo" to listOf("ui", "add", "ls", "done", "rm", "clear"),
         "notes" to listOf("add", "ls", "view", "rm"),
         "echo" to listOf("hello", "\$USER", "\$CWD"),
         "flash" to listOf("on", "off"),
@@ -83,7 +83,7 @@ object SuggestionEngine {
         "search" to listOf("-e=google", "-e=ddg", "-e=youtube", "-e=wiki", "-e=github"),
         "scripts" to listOf("ls", "new", "edit", "rm"),
         "init" to listOf("run", "edit", "on", "off"),
-        "play" to listOf("snake", "2048", "wordle", "ttt"),
+        "play" to listOf("orbit", "flux", "snake", "2048", "wordle", "ttt"),
         "zen" to listOf("25", "15", "45", "60"),
         "vibe" to listOf("shiro", "chill", "hype", "retro", "heartbeat", "cyber", "list"),
         "help" to KNOWN_COMMANDS,

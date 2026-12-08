@@ -775,18 +775,30 @@ class LocationCommand : CommandHandler {
 class TodoCommand : CommandHandler {
     override val name = "todo"
     override val category = "Productivity"
-    override val summary = "Manage built-in checklist (add | ls | done <id> | rm <id> | clear)"
-    override val usage = "todo [add <text> | ls | done <id> | rm <id> | clear]"
+    override val summary = "Dual-mode checklist UI (`todo`) & CLI (`add|ls|done|rm|clear`)"
+    override val usage = "todo [ui | add <text> | ls | done <id> | undone <id> | rm <id> | clear]"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
-        val sub = ast.positionalArgs.firstOrNull()?.lowercase(Locale.ROOT) ?: "ls"
+        val rawFirst = ast.positionalArgs.firstOrNull()?.lowercase(Locale.ROOT)
         val dao = ctx.database.todoDao()
 
-        return when (sub) {
+        if (rawFirst == null || rawFirst == "ui" || rawFirst == "open") {
+            val items = withContext(Dispatchers.IO) { dao.getAll() }
+            withContext(Dispatchers.Main.immediate) {
+                ctx.host.openTodoManager()
+            }
+            val openCount = items.count { !it.isCompleted }
+            return CommandOutcome.info(
+                "Opening interactive Todo Manager ($openCount open / ${items.size} total)...",
+                isItalic = true,
+            )
+        }
+
+        return when (rawFirst) {
             "ls", "list" -> {
                 val items = withContext(Dispatchers.IO) { dao.getAll() }
                 if (items.isEmpty()) {
-                    CommandOutcome.info("Todo list is empty. Add one with: todo add <task>")
+                    CommandOutcome.info("Todo list is empty. Run 'todo' to manage visually or 'todo add <task>'.")
                 } else {
                     val out = mutableListOf(CommandOutputLine("Todos (${items.size}):", ConsoleOutputMode.WARNING))
                     items.forEach { item ->
@@ -815,6 +827,17 @@ class TodoCommand : CommandHandler {
                     dao.update(target.copy(isCompleted = true, completedAt = System.currentTimeMillis()))
                 }
                 CommandOutcome.success("Completed todo #$id: ${target.title}")
+            }
+            "undone", "uncheck" -> {
+                val id = ast.positionalArgs.getOrNull(1)?.toLongOrNull()
+                    ?: return CommandOutcome.error("Usage: todo undone <id>")
+                val items = withContext(Dispatchers.IO) { dao.getAll() }
+                val target = items.firstOrNull { it.id == id }
+                    ?: return CommandOutcome.error("Todo #$id not found.")
+                withContext(Dispatchers.IO) {
+                    dao.update(target.copy(isCompleted = false, completedAt = null))
+                }
+                CommandOutcome.success("Reopened todo #$id: ${target.title}")
             }
             "rm", "del" -> {
                 val id = ast.positionalArgs.getOrNull(1)?.toLongOrNull()
@@ -1047,6 +1070,9 @@ class OpenCommand : CommandHandler {
         if (!target.exists() || !target.isFile) {
             return CommandOutcome.error("File not found: ${target.path}")
         }
+        if (isPrivateSandboxFile(ctx.context, target)) {
+            return CommandOutcome.error("Security block: Refusing to export internal Shiro storage file (${target.name}).")
+        }
 
         val uri: Uri = try {
             FileProvider.getUriForFile(
@@ -1055,7 +1081,7 @@ class OpenCommand : CommandHandler {
                 target,
             )
         } catch (_: IllegalArgumentException) {
-            Uri.fromFile(target)
+            return CommandOutcome.error("Security block: Path '${target.name}' is outside allowed FileProvider scopes.")
         }
 
         val ext = target.extension.lowercase(Locale.ROOT)
@@ -1070,6 +1096,21 @@ class OpenCommand : CommandHandler {
             CommandOutcome.success("Opening ${target.name}...")
         } catch (_: Exception) {
             CommandOutcome.error("No app installed to open ${target.name}.")
+        }
+    }
+
+    companion object {
+        internal fun isPrivateSandboxFile(context: Context, file: File): Boolean {
+            val canonicalPath = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
+            val dataDirPath = runCatching {
+                context.applicationInfo?.dataDir?.let { File(it).canonicalPath }
+            }.getOrNull() ?: return false
+            if (!canonicalPath.startsWith(dataDirPath)) return false
+            val protectedDirs = listOf("shared_prefs", "databases", "no_backup", "code_cache", "app_webview")
+            val protectedFiles = listOf("pending_crash.json", "shiro_ai_keystore")
+            return protectedDirs.any { dir ->
+                canonicalPath.startsWith("$dataDirPath${File.separator}$dir")
+            } || protectedFiles.any { name -> canonicalPath.contains(name) }
         }
     }
 }

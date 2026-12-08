@@ -6,11 +6,13 @@ import com.coderGtm.yantra.commands.CommandHandler
 import com.coderGtm.yantra.commands.CommandOutcome
 import com.coderGtm.yantra.commands.CommandOutputLine
 import com.coderGtm.yantra.commands.ParsedCommandAST
+import com.coderGtm.yantra.commands.core.AppLockGate
 import com.coderGtm.yantra.data.db.UserScriptEntity
 import com.coderGtm.yantra.lua.InitRunner
 import com.coderGtm.yantra.lua.SandboxedLuaRunner
 import com.coderGtm.yantra.terminal.ConsoleOutputMode
 import com.coderGtm.yantra.ui.gupt.GuptActivity
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -43,6 +45,9 @@ class AiCommand(
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         val rawPrompt = ast.rawArgRemainder.trim()
         if (rawPrompt.isEmpty() || rawPrompt.equals("config", ignoreCase = true) || ast.hasFlag("config")) {
+            if (!verifyShieldAction(ctx, "BYOK AI Key Config")) {
+                return CommandOutcome.error("Verification canceled — AI Key Config locked.")
+            }
             withContext(Dispatchers.Main.immediate) {
                 ctx.host.openAiConfig()
             }
@@ -240,11 +245,32 @@ class BackupCommand : CommandHandler {
     override val usage = "backup"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
+        if (!verifyShieldAction(ctx, "Encrypted Backup Vault")) {
+            return CommandOutcome.error("Verification canceled — Encrypted Backup locked.")
+        }
         withContext(Dispatchers.Main.immediate) {
             ctx.host.openBackupSheet()
         }
         return CommandOutcome.info("Opening Encrypted Backup (SCR-13)...", isItalic = true)
     }
+}
+
+private suspend fun verifyShieldAction(ctx: CommandContext, label: String): Boolean {
+    if (!ctx.prefs.privacyShieldEnabled) return true
+    val activity = ctx.activityProvider() ?: return false
+    val authorized = CompletableDeferred<Boolean>()
+    withContext(Dispatchers.Main.immediate) {
+        AppLockGate.requestActionVerification(
+            activity = activity,
+            prefs = ctx.prefs,
+            title = label,
+            subtitle = "Privacy Shield active — verify identity",
+            allowUnsecuredIfUnconfigured = false,
+            onAuthorized = { authorized.complete(true) },
+            onDenied = { authorized.complete(false) },
+        )
+    }
+    return authorized.await()
 }
 
 class PermissionsCommand : CommandHandler {

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_shiro_card"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp">
+
+    <CheckBox
+        android:id="@+id/todoRowCheck"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/shiro_accent_blue"
+        android:minWidth="36dp"
+        android:minHeight="36dp" />
+
+    <View
+        android:id="@+id/todoRowPrioDot"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginEnd="10dp" />
+
+    <LinearLayout
+        android:id="@+id/todoRowContent"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/todoRowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Shiro.RowTitle" />
+
+        <TextView
+            android:id="@+id/todoRowMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/source_code_pro"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/shiro_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/todoRowDeleteBtn"
+        style="@style/Widget.Shiro.SecondaryPillButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:minHeight="34dp"
+        android:minWidth="0dp"
+        android:paddingHorizontal="10dp"
+        android:text="×"
+        android:textColor="@color/shiro_accent_coral"
+        android:textSize="14sp" />
+</LinearLayout>

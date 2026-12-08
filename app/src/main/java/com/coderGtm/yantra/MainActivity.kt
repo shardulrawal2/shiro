@@ -280,11 +280,21 @@ class MainActivity : AppCompatActivity() {
                 )
             }
             skipNextIdleChipReset = true
-            suggestionAdapter.submitList(chips)
+            resetSuggestionsScrollToLeft()
+            suggestionAdapter.submitList(chips) {
+                resetSuggestionsScrollToLeft()
+            }
         }
 
         override fun playShiroStage(mode: String, petCount: Int, speechLine: String) {
             triggerShiroInPlace(mode, petCount, speechLine)
+        }
+
+        override fun openTodoManager() {
+            com.coderGtm.yantra.ui.todo.TodoManagerDialogFragment().show(
+                supportFragmentManager,
+                com.coderGtm.yantra.ui.todo.TodoManagerDialogFragment.TAG,
+            )
         }
 
         override fun openArcadeHub() {
@@ -307,8 +317,33 @@ class MainActivity : AppCompatActivity() {
             TicTacToeDialogFragment().show(supportFragmentManager, TicTacToeDialogFragment.TAG)
         }
 
+        override fun openOrbitGame() {
+            com.coderGtm.yantra.arcade.OrbitDialogFragment().show(
+                supportFragmentManager,
+                com.coderGtm.yantra.arcade.OrbitDialogFragment.TAG,
+            )
+        }
+
+        override fun openFluxGame() {
+            com.coderGtm.yantra.arcade.FluxCircuitDialogFragment().show(
+                supportFragmentManager,
+                com.coderGtm.yantra.arcade.FluxCircuitDialogFragment.TAG,
+            )
+        }
+
         override fun startMatrixTakeover() {
             launchInPlaceMatrixTakeover()
+        }
+
+        override fun performDuressWipe() {
+            if (isMatrixTakeoverActive()) exitMatrixTakeover()
+            binding.shiroLiveStage.cancelChoreography(notifyComplete = false)
+            consoleAdapter.submitList(consoleBuffer.clear())
+            contactsCache = emptyList()
+            contactsFetched = false
+            lifecycleScope.launch {
+                historyRepository.clearHistory()
+            }
         }
 
         override fun openZenOverlay(minutes: Int, taskName: String) {
@@ -931,7 +966,17 @@ class MainActivity : AppCompatActivity() {
             contacts = contactsCache,
             contactsFetched = contactsFetched,
         )
-        suggestionAdapter.submitList(chips)
+        resetSuggestionsScrollToLeft()
+        suggestionAdapter.submitList(chips) {
+            resetSuggestionsScrollToLeft()
+        }
+    }
+
+    private fun resetSuggestionsScrollToLeft() {
+        binding.suggestionsRecyclerView.stopScroll()
+        (binding.suggestionsRecyclerView.layoutManager as? LinearLayoutManager)
+            ?.scrollToPositionWithOffset(0, 0)
+            ?: binding.suggestionsRecyclerView.scrollToPosition(0)
     }
 
     private suspend fun reloadPrimarySuggestions() {
@@ -981,6 +1026,11 @@ class MainActivity : AppCompatActivity() {
 
     internal fun applyAppearance() {
         resolvedTheme = ThemeRegistry.resolveActivePalette(prefs)
+        if (prefs.privacyShieldEnabled) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         applyFullscreenFlag()
 
         if (prefs.useSystemWallpaper) {
@@ -1127,17 +1177,45 @@ class MainActivity : AppCompatActivity() {
             accentColor = resolvedTheme.promptAccent,
             onSelected = { which ->
                 when (which) {
-                    0 -> startActivity(SettingsActivity.createIntent(this))
+                    0 -> runShieldProtectedAction("Settings Hub") {
+                        startActivity(SettingsActivity.createIntent(this))
+                    }
                     1 -> ThemeBrowserDialogFragment().show(supportFragmentManager, ThemeBrowserDialogFragment.TAG)
                     2 -> FontPickerDialogFragment().show(supportFragmentManager, FontPickerDialogFragment.TAG)
                     3 -> startActivity(WallpaperCropActivity.createIntent(this, "menu"))
                     4 -> openPrimarySuggestionsDialog()
-                    5 -> AiConfigDialogFragment().show(supportFragmentManager, AiConfigDialogFragment.TAG)
-                    6 -> ScriptEditorDialogFragment.newInstance().show(supportFragmentManager, ScriptEditorDialogFragment.TAG)
-                    7 -> startActivity(PermissionsActivity.createIntent(this))
-                    8 -> BackupDialogFragment().show(supportFragmentManager, BackupDialogFragment.TAG)
+                    5 -> runShieldProtectedAction("BYOK AI Key Config") {
+                        AiConfigDialogFragment().show(supportFragmentManager, AiConfigDialogFragment.TAG)
+                    }
+                    6 -> runShieldProtectedAction("Lua Scripts & Init") {
+                        ScriptEditorDialogFragment.newInstance().show(supportFragmentManager, ScriptEditorDialogFragment.TAG)
+                    }
+                    7 -> runShieldProtectedAction("Permissions & Lock") {
+                        startActivity(PermissionsActivity.createIntent(this))
+                    }
+                    8 -> runShieldProtectedAction("Encrypted Backup") {
+                        BackupDialogFragment().show(supportFragmentManager, BackupDialogFragment.TAG)
+                    }
                     9 -> consoleAdapter.submitList(consoleBuffer.clear())
                 }
+            },
+        )
+    }
+
+    private fun runShieldProtectedAction(label: String, action: () -> Unit) {
+        if (!prefs.privacyShieldEnabled) {
+            action()
+            return
+        }
+        com.coderGtm.yantra.commands.core.AppLockGate.requestActionVerification(
+            activity = this,
+            prefs = prefs,
+            title = label,
+            subtitle = "Privacy Shield active — verify identity",
+            allowUnsecuredIfUnconfigured = false,
+            onAuthorized = action,
+            onDenied = {
+                appendConsoleLine("Verification canceled for $label.", ConsoleOutputMode.WARNING)
             },
         )
     }
@@ -1419,6 +1497,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val SUGGESTION_DEBOUNCE_MS = 25L
-        private val UI_INSTANT_PRIMARY_COMMANDS = setOf("themes", "fonts", "suggestions", "help", "settings", "clear")
+        private val UI_INSTANT_PRIMARY_COMMANDS = setOf("themes", "fonts", "suggestions", "help", "settings", "clear", "todo", "play")
     }
 }

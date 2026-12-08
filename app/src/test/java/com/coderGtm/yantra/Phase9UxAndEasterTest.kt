@@ -12,18 +12,27 @@ import com.coderGtm.yantra.commands.CommandDispatcher
 import com.coderGtm.yantra.commands.CommandHostCallbacks
 import com.coderGtm.yantra.commands.CommandTypoMatcher
 import com.coderGtm.yantra.commands.ContactChoice
+import com.coderGtm.yantra.commands.core.AppLockGate
 import com.coderGtm.yantra.commands.core.AppQueryResolution
 import com.coderGtm.yantra.commands.core.CoreCommands
 import com.coderGtm.yantra.commands.core.LaunchCommand
+import com.coderGtm.yantra.commands.core.OpenCommand
 import com.coderGtm.yantra.commands.core.WeatherService
 import com.coderGtm.yantra.commands.ext.CallCommand
 import com.coderGtm.yantra.commands.ext.ContactRecord
 import com.coderGtm.yantra.commands.ext.ContactsRepository
+import com.coderGtm.yantra.crash.LocalCrashHandler
+import com.coderGtm.yantra.arcade.FluxCircuitDialogFragment
+import com.coderGtm.yantra.arcade.FluxCircuitEngine
 import com.coderGtm.yantra.arcade.Game2048Engine
+import com.coderGtm.yantra.arcade.OrbitDialogFragment
+import com.coderGtm.yantra.arcade.OrbitEngine
 import com.coderGtm.yantra.arcade.SnakeEngine
 import com.coderGtm.yantra.arcade.TicTacToeEngine
 import com.coderGtm.yantra.arcade.WordleEngine
 import com.coderGtm.yantra.arcade.WordleWordList
+import com.coderGtm.yantra.ui.todo.TodoManagerDialogFragment
+import com.coderGtm.yantra.ui.zen.ZenModeDialogFragment
 import com.coderGtm.yantra.audio.ShiroSoundEngine
 import com.coderGtm.yantra.audio.VibeEngine
 import com.coderGtm.yantra.data.db.PrimarySuggestionEntity
@@ -119,12 +128,16 @@ class Phase9UxAndEasterTest {
         override fun playShiroStage(mode: String, petCount: Int, speechLine: String) {
             hostEvents.add("shiro:$mode")
         }
+        override fun openTodoManager() { hostEvents.add("todo:ui") }
         override fun openArcadeHub() { hostEvents.add("arcade:hub") }
         override fun openSnakeGame() { hostEvents.add("arcade:snake") }
         override fun open2048Game() { hostEvents.add("arcade:2048") }
         override fun openWordleGame() { hostEvents.add("arcade:wordle") }
         override fun openTttGame() { hostEvents.add("arcade:ttt") }
+        override fun openOrbitGame() { hostEvents.add("arcade:orbit") }
+        override fun openFluxGame() { hostEvents.add("arcade:flux") }
         override fun startMatrixTakeover() { hostEvents.add("matrix") }
+        override fun performDuressWipe() { hostEvents.add("duress:wipe") }
         override fun openZenOverlay(minutes: Int, taskName: String) { hostEvents.add("zen:$minutes:$taskName") }
         override fun openGravityChaos() { hostEvents.add("secret:gravity") }
         override fun openBlackHoleOverlay() { hostEvents.add("secret:blackhole") }
@@ -155,6 +168,7 @@ class Phase9UxAndEasterTest {
 
     @After
     fun tearDown() {
+        AppLockGate.testAuthInterceptor = null
         db.close()
     }
 
@@ -565,7 +579,11 @@ class Phase9UxAndEasterTest {
             com.coderGtm.yantra.ui.theme.ThemeDesignerDialogFragment(),
             com.coderGtm.yantra.ui.font.FontPickerDialogFragment(),
             com.coderGtm.yantra.ui.suggestions.PrimarySuggestionsDialogFragment(),
+            TodoManagerDialogFragment(),
             com.coderGtm.yantra.arcade.ArcadeHubDialogFragment(),
+            OrbitDialogFragment(),
+            FluxCircuitDialogFragment(),
+            ZenModeDialogFragment.newInstance(25, "Deep Work"),
             com.coderGtm.yantra.secret.OverclockDeckDialogFragment(),
         )
         dialogs.forEachIndexed { idx, dlg ->
@@ -573,5 +591,168 @@ class Phase9UxAndEasterTest {
             assertTrue(dlg.view != null)
             dlg.dismissNow()
         }
+    }
+
+    @Test
+    fun `call command enforces fingerprint biometric gate and denies unauthorized calls`() = runBlocking {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val actCtx = CommandContext(
+            context = activity,
+            activityProvider = { activity },
+            prefs = prefs,
+            database = db,
+            appRepository = appRepo,
+            packageIndexManager = PackageIndexManager(context, appRepo, prefs),
+            aliasManager = aliasManager,
+            host = host,
+        )
+        val shadowApp = shadowOf(activity.application)
+        while (shadowApp.nextStartedActivity != null) { /* drain */ }
+
+        // 1. Fingerprint denied -> NEVER starts dialer / ACTION_CALL
+        AppLockGate.testAuthInterceptor = { _, _, _, onDenied -> onDenied() }
+        val deniedRes = dispatcher.dispatch("call +15551234567", actCtx)!!
+        assertEquals(1, deniedRes.exitCode)
+        assertTrue(deniedRes.lines.first().text.contains("blocked"))
+        assertEquals(null, shadowApp.nextStartedActivity)
+
+        // 2. Fingerprint approved -> places call
+        AppLockGate.testAuthInterceptor = { _, _, onAuthorized, _ -> onAuthorized() }
+        fakeClockMs += 500L
+        val allowedRes = dispatcher.dispatch("call +15551234567", actCtx)!!
+        assertEquals(0, allowedRes.exitCode)
+        val callIntent = shadowApp.nextStartedActivity
+        assertTrue(callIntent.action == Intent.ACTION_DIAL || callIntent.action == Intent.ACTION_CALL)
+    }
+
+    @Test
+    fun `security hardening enforces pbkdf2 throttling sandbox blocks crash redaction and shadow protocol`() = runBlocking {
+        // 1. PBKDF2-120k hashing + brute-force 5-attempt lockout
+        val hash = AppLockGate.hashPassword("4242")
+        assertTrue(hash.startsWith("pbkdf2$120000$"))
+        assertTrue(AppLockGate.verifyPassword("4242", hash))
+        assertFalse(AppLockGate.verifyPassword("9999", hash))
+        prefs.appLockPswd = hash
+        repeat(4) { idx ->
+            val (ok, rem) = AppLockGate.verifyPasswordWithThrottle("bad", prefs, nowMs = 1_000L + idx)
+            assertFalse(ok)
+            assertEquals(0L, rem)
+        }
+        val (lockedOk, lockoutMs) = AppLockGate.verifyPasswordWithThrottle("bad", prefs, nowMs = 2_000L)
+        assertFalse(lockedOk)
+        assertTrue(lockoutMs >= 30_000L)
+        // Attempt during lockout fails even with right PIN
+        assertFalse(AppLockGate.verifyPasswordWithThrottle("4242", prefs, nowMs = 5_000L).first)
+        // After cooldown, valid PIN succeeds and resets fails
+        assertTrue(AppLockGate.verifyPasswordWithThrottle("4242", prefs, nowMs = 35_000L).first)
+        assertEquals(0, prefs.appLockFailedAttempts)
+
+        // 2. Internal FileProvider path traversal block & crash secret scrubbing
+        val sharedPrefFile = File(context.applicationInfo.dataDir, "shared_prefs/yantraSP.xml")
+        assertTrue(OpenCommand.isPrivateSandboxFile(context, sharedPrefFile))
+        val crashFile = File(context.filesDir, "pending_crash.json")
+        assertTrue(OpenCommand.isPrivateSandboxFile(context, crashFile))
+        val scrubbed = LocalCrashHandler.sanitizeSensitiveText("Auth failed Bearer sk-secret9999999 token=abc123")
+        assertFalse(scrubbed.contains("sk-secret9999999"))
+        assertFalse(scrubbed.contains("abc123"))
+
+        // 3. Random symbol sequence `::?~` reveals hidden security & stealth commands
+        val c = ctx()
+        val revealOut = dispatcher.dispatch("::?~", c)!!
+        assertEquals(0, revealOut.exitCode)
+        val catalogText = revealOut.lines.joinToString("\n") { it.text }
+        listOf("secscan", "pwgen", "hash", "shield", "scrub", "duress", "gravity", "konami").forEach {
+            assertTrue("Catalog missing $it", catalogText.contains(it))
+        }
+
+        // 4. Functional execution of secscan, pwgen, hash, shield, scrub, duress + history invisibility
+        fakeClockMs += 500L
+        val scanOut = dispatcher.dispatch("secscan", c)!!
+        assertTrue(scanOut.lines.any { it.text.contains("Security Score:") })
+
+        fakeClockMs += 500L
+        val pwOut = dispatcher.dispatch("pwgen 24", c)!!
+        assertEquals(24, pwOut.lines[1].text.length)
+
+        fakeClockMs += 500L
+        val phraseOut = dispatcher.dispatch("pwgen -phrase 5", c)!!
+        assertEquals(5, phraseOut.lines[1].text.split('-').size)
+
+        fakeClockMs += 500L
+        val hashOut = dispatcher.dispatch("hash sha256 shiro", c)!!
+        val hex = hashOut.lines.first().text.substringAfter("SHA-256: ").trim()
+        fakeClockMs += 500L
+        assertEquals(0, dispatcher.dispatch("hash verify $hex shiro", c)!!.exitCode)
+
+        fakeClockMs += 500L
+        assertEquals(0, dispatcher.dispatch("shield on", c)!!.exitCode)
+        assertTrue(prefs.privacyShieldEnabled)
+
+        fakeClockMs += 500L
+        assertEquals(0, dispatcher.dispatch("scrub", c)!!.exitCode)
+
+        fakeClockMs += 500L
+        dispatcher.dispatch("duress", c)
+        assertTrue(hostEvents.contains("duress:wipe"))
+
+        // Secret commands NEVER recorded in command_history DB
+        val recentHistory = db.commandHistoryDao().getRecent(50).map { it.rawCommand }
+        assertFalse(recentHistory.any { it.startsWith("::?~") || it.startsWith("pwgen") || it.startsWith("duress") || it.startsWith("secscan") })
+    }
+
+    @Test
+    fun `dual mode todo and novel games orbit and flux circuit work cleanly`() = runBlocking {
+        val c = ctx()
+        // 1. Dual-mode Todo: zero-arg opens UI, CLI add/done/undone/rm work cleanly
+        val todoUiRes = dispatcher.dispatch("todo", c)!!
+        assertEquals(0, todoUiRes.exitCode)
+        assertTrue(hostEvents.contains("todo:ui"))
+
+        fakeClockMs += 500L
+        assertEquals(0, dispatcher.dispatch("todo add Audit firewall", c)!!.exitCode)
+        val insertedId = db.todoDao().getAll().first().id
+        fakeClockMs += 500L
+        assertEquals(0, dispatcher.dispatch("todo done $insertedId", c)!!.exitCode)
+        assertTrue(db.todoDao().getAll().first().isCompleted)
+        fakeClockMs += 500L
+        assertEquals(0, dispatcher.dispatch("todo undone $insertedId", c)!!.exitCode)
+        assertFalse(db.todoDao().getAll().first().isCompleted)
+
+        // 2. Novel games dispatch
+        fakeClockMs += 500L
+        dispatcher.dispatch("play orbit", c)
+        fakeClockMs += 500L
+        dispatcher.dispatch("play flux", c)
+        assertTrue(hostEvents.containsAll(listOf("arcade:orbit", "arcade:flux")))
+
+        // 3. OrbitEngine physics & ring hopping
+        val orbit = OrbitEngine()
+        assertEquals(1, orbit.currentRing)
+        assertEquals(2, orbit.hopOrbit())
+        assertEquals(1, orbit.hopOrbit())
+        assertEquals(0, orbit.hopOrbit())
+        val prevAngle = orbit.angleRad
+        orbit.step(0.04f)
+        assertTrue(orbit.angleRad != prevAngle)
+
+        // 4. FluxCircuitEngine procedural generator guarantees solvable & tracks BFS power
+        val flux = FluxCircuitEngine(size = 5)
+        assertFalse(flux.isSolved)
+        assertTrue(flux.totalSinksCount() >= 3)
+        // Build minimal solvable 5x5 straight path (row 2: SOURCE -> E/W conduits -> SINK)
+        val straight = Array(5) { r ->
+            Array(5) { cIdx ->
+                when {
+                    r == 2 && cIdx == 0 -> FluxCircuitEngine.Tile(r, cIdx, FluxCircuitEngine.CellRole.SOURCE, FluxCircuitEngine.E, 0)
+                    r == 2 && cIdx in 1..3 -> FluxCircuitEngine.Tile(r, cIdx, FluxCircuitEngine.CellRole.CONDUIT, FluxCircuitEngine.E or FluxCircuitEngine.W, if (cIdx == 2) 1 else 0)
+                    r == 2 && cIdx == 4 -> FluxCircuitEngine.Tile(r, cIdx, FluxCircuitEngine.CellRole.SINK, FluxCircuitEngine.W, 0)
+                    else -> FluxCircuitEngine.Tile(r, cIdx, FluxCircuitEngine.CellRole.CONDUIT, 0, 0)
+                }
+            }
+        }
+        flux.loadTestPuzzle(straight)
+        assertFalse(flux.isSolved)
+        assertTrue(flux.rotateTile(2, 2)) // rotates N|S -> E|W
+        assertTrue(flux.isSolved)
     }
 }

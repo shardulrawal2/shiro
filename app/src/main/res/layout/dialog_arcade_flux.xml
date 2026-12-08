@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_shiro_modal_shell"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_shiro_handle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/fluxTitleText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Flux Circuit"
+                android:textAppearance="@style/TextAppearance.Shiro.ModalTitle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/fluxMuteBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="34dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="SFX"
+                android:textColor="@color/shiro_accent_blue"
+                android:textSize="11sp" />
+
+            <Space
+                android:layout_width="6dp"
+                android:layout_height="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/fluxCloseBtn"
+                style="@style/Widget.Shiro.SecondaryPillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="34dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="Close"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/fluxHudBadge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_shiro_pill"
+            android:fontFamily="@font/source_code_pro"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:text="Grid #1 • Nodes: 0/3 • Moves: 0"
+            android:textColor="@color/shiro_text_primary"
+            android:textSize="11sp" />
+
+        <com.coderGtm.yantra.arcade.FluxCanvasView
+            android:id="@+id/fluxCanvasView"
+            android:layout_width="290dp"
+            android:layout_height="290dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/fluxStatusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Tap conduit tiles to route photon power to all green capacitors."
+            android:textAppearance="@style/TextAppearance.Shiro.RowSubtitle"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/fluxNewBtn"
+                style="@style/Widget.Shiro.PrimaryButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="42dp"
+                android:text="New Circuit"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <nl.dionsegijn.konfetti.xml.KonfettiView
+        android:id="@+id/fluxKonfetti"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
+</FrameLayout>

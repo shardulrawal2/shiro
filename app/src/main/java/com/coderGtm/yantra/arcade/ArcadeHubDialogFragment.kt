@@ -49,6 +49,8 @@ class ArcadeHubDialogFragment : DialogFragment() {
         val resolved = ThemeRegistry.resolveActivePalette(prefs)
 
         binding.arcadeHubTitle.setTextColor(resolved.promptAccent)
+        binding.orbitHubStats.text = "Best: ${prefs.orbitHighScore} • 3-Ring Graze Reflex"
+        binding.fluxHubStats.text = "Solved: ${prefs.fluxSolvedCount} • Streak: ${prefs.fluxBestStreak}"
         binding.snakeHubStats.text = "Best: ${prefs.snakeHighScore} • 3 speeds + swipes"
         binding.g2048HubStats.text = "Best: ${prefs.game2048BestScore} • 4×4 merge + Undo"
         binding.wordleHubStats.text = "Wins: ${prefs.wordleWins} • Streak: ${prefs.wordleStreak}"
@@ -64,6 +66,17 @@ class ArcadeHubDialogFragment : DialogFragment() {
             updateMuteBtn()
         }
         binding.arcadeHubCloseBtn.setOnClickListener { dismiss() }
+
+        binding.cardOrbit.setOnClickListener {
+            val fm = parentFragmentManager
+            dismiss()
+            OrbitDialogFragment().show(fm, OrbitDialogFragment.TAG)
+        }
+        binding.cardFlux.setOnClickListener {
+            val fm = parentFragmentManager
+            dismiss()
+            FluxCircuitDialogFragment().show(fm, FluxCircuitDialogFragment.TAG)
+        }
 
         binding.cardSnake.setOnClickListener {
             val fm = parentFragmentManager

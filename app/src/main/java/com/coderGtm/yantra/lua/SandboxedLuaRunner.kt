@@ -87,8 +87,11 @@ object SandboxedLuaRunner {
         }
         globals.load(guardDebugLib)
 
-        // Strip all host/OS/filesystem/reflection escape surfaces
-        val blockedSymbols = listOf("luajava", "os", "io", "package", "debug", "dofile", "loadfile")
+        // Strip all host/OS/filesystem/reflection/dynamic-loader escape surfaces
+        val blockedSymbols = listOf(
+            "luajava", "os", "io", "package", "debug", "dofile", "loadfile",
+            "require", "load", "loadstring", "collectgarbage", "module",
+        )
         blockedSymbols.forEach { sym ->
             globals.set(sym, LuaValue.NIL)
         }
@@ -107,7 +110,7 @@ object SandboxedLuaRunner {
         val execFn = object : OneArgFunction() {
             override fun call(arg: LuaValue): LuaValue {
                 val cmd = arg.optjstring("").trim()
-                if (cmd.isNotEmpty()) {
+                if (cmd.isNotEmpty() && isAllowedScriptCommand(cmd)) {
                     commandExecutor(cmd)
                 }
                 return LuaValue.TRUE
@@ -122,4 +125,14 @@ object SandboxedLuaRunner {
         globals.set("yantra", bridge)
         return globals
     }
+
+    internal fun isAllowedScriptCommand(cmd: String): Boolean {
+        val primary = cmd.trim().split(Regex("""\s+""")).firstOrNull()?.lowercase().orEmpty()
+        return primary !in BLOCKED_PRIVILEGED_COMMANDS
+    }
+
+    private val BLOCKED_PRIVILEGED_COMMANDS = setOf(
+        "call", "text", "email", "uninstall", "backup", "ai", "scripts", "init", "run",
+        "duress", "secscan", "pwgen", "hash", "scrub", "shield", "::?~",
+    )
 }

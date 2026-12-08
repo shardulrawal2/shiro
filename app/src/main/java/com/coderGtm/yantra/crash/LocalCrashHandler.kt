@@ -65,13 +65,19 @@ object LocalCrashHandler {
             sdkInt = Build.VERSION.SDK_INT,
             threadName = threadName,
             exceptionClass = throwable::class.java.name,
-            message = throwable.message ?: "(no message)",
-            stackTrace = sw.toString().take(12_000),
+            message = sanitizeSensitiveText(throwable.message ?: "(no message)"),
+            stackTrace = sanitizeSensitiveText(sw.toString()).take(12_000),
         )
         val file = crashFile(context)
         file.writeText(json.encodeToString(report), Charsets.UTF_8)
         return file
     }
+
+    internal fun sanitizeSensitiveText(raw: String): String =
+        raw.replace(Regex("""(Bearer\s+)[A-Za-z0-9._-]+""", RegexOption.IGNORE_CASE), "$1[REDACTED]")
+            .replace(Regex("""\b(sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{12,})\b"""), "[REDACTED_KEY]")
+            .replace(Regex("""pbkdf2\$\d+\$[0-9a-fA-F]+\$[0-9a-fA-F]+"""), "[REDACTED_HASH]")
+            .replace(Regex("""(password|apiKey|secret|token)\s*[:=]\s*[^\s,;]+""", RegexOption.IGNORE_CASE), "$1=[REDACTED]")
 
     fun readPendingCrash(context: Context): CrashReport? {
         val file = crashFile(context)

@@ -3,6 +3,7 @@ package com.coderGtm.yantra.ui.settings
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -33,6 +34,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -55,6 +57,8 @@ class SettingsActivity : AppCompatActivity() {
             binding.settingsAutoExecCheck,
             binding.settingsArrowKeysCheck,
             binding.settingsInitEnabledCheck,
+            binding.settingsBiometricCallsCheck,
+            binding.settingsPrivacyShieldCheck,
         ).forEach { DialogThemeStyler.styleSwitch(it) }
 
         binding.settingsUsernameInput.setText(prefs.username)
@@ -63,6 +67,8 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsShowCwdCheck.isChecked = prefs.showCwdInPrompt
         binding.settingsEinkCheck.isChecked = prefs.disableBlinkingCursor
         binding.settingsShowShiroCornerCheck.isChecked = prefs.showShiroCorner
+        binding.settingsBiometricCallsCheck.isChecked = prefs.requireBiometricForCalls
+        binding.settingsPrivacyShieldCheck.isChecked = prefs.privacyShieldEnabled
         binding.settingsRecencySortCheck.isChecked = prefs.appSortMode == AppRepository.SORT_RECENCY
         binding.settingsHideKeyboardCheck.isChecked = prefs.hideKeyboardOnEnter
         binding.settingsAutoScrollCheck.isChecked = prefs.autoScrollOnOutput
@@ -110,6 +116,8 @@ class SettingsActivity : AppCompatActivity() {
             prefs.showCwdInPrompt = binding.settingsShowCwdCheck.isChecked
             prefs.disableBlinkingCursor = binding.settingsEinkCheck.isChecked
             prefs.showShiroCorner = binding.settingsShowShiroCornerCheck.isChecked
+            prefs.requireBiometricForCalls = binding.settingsBiometricCallsCheck.isChecked
+            prefs.privacyShieldEnabled = binding.settingsPrivacyShieldCheck.isChecked
             prefs.appSortMode = if (binding.settingsRecencySortCheck.isChecked) {
                 AppRepository.SORT_RECENCY
             } else {
@@ -128,6 +136,8 @@ class SettingsActivity : AppCompatActivity() {
             val newPin = binding.settingsAppLockPinInput.text?.toString().orEmpty().trim()
             if (newPin.isNotEmpty()) {
                 prefs.appLockPswd = AppLockGate.hashPassword(newPin)
+                prefs.appLockFailedAttempts = 0
+                prefs.appLockLockoutUntilMs = 0L
             }
             Toast.makeText(this, "Shiro settings saved.", Toast.LENGTH_SHORT).show()
             finish()

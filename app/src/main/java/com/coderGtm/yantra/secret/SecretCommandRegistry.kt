@@ -10,12 +10,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Registry of all 6 ultra-secret hidden commands.
+ * Registry of all hidden commands, including the master reveal sequence (`::?~`) and the tactical
+ * cybersecurity toolkit (`secscan`, `pwgen`, `hash`, `shield`, `scrub`, `duress`).
  * CRITICAL STEALTH INVARIANT: These handlers are NEVER exposed in `list commands`, `help`,
- * [com.coderGtm.yantra.terminal.SuggestionEngine], or typo suggestions — they execute ONLY when typed verbatim.
+ * `command_history`, [com.coderGtm.yantra.terminal.SuggestionEngine], or typo suggestions — they
+ * execute ONLY when typed verbatim.
  */
 object SecretCommandRegistry {
+    const val REVEAL_SEQUENCE = "::?~"
+
     val SECRET_NAMES: Set<String> = setOf(
+        REVEAL_SEQUENCE,
+        "secscan",
+        "pwgen",
+        "hash",
+        "shield",
+        "scrub",
+        "duress",
         "gravity",
         "blackhole",
         "overclock",
@@ -25,6 +36,13 @@ object SecretCommandRegistry {
     )
 
     fun buildAll(): List<CommandHandler> = listOf(
+        ShadowCatalogCommand(),
+        SecurityScanCommand(),
+        PasswordGenCommand(),
+        CryptoHashCommand(),
+        PrivacyShieldCommand(),
+        TraceScrubberCommand(),
+        DuressPanicCommand(),
         GravityCommand(),
         BlackHoleCommand(),
         OverclockCommand(),

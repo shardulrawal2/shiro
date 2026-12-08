@@ -133,8 +133,8 @@ class RmEasterEggCommand : CommandHandler {
 class PlayCommand : CommandHandler {
     override val name = "play"
     override val category = "Fun"
-    override val summary = "Open Arcade Hub or launch Snake, 2048, Wordle, or Tic-Tac-Toe"
-    override val usage = "play [snake | 2048 | wordle | ttt]"
+    override val summary = "Open Arcade Hub or launch Orbit, Flux, Snake, 2048, Wordle, or TTT"
+    override val usage = "play [orbit | flux | snake | 2048 | wordle | ttt]"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
         val arg = ast.positionalArgs.firstOrNull()?.lowercase(Locale.ROOT)?.trim()
@@ -142,6 +142,14 @@ class PlayCommand : CommandHandler {
             null, "" -> {
                 withContext(Dispatchers.Main.immediate) { ctx.host.openArcadeHub() }
                 CommandOutcome.info("Opening Shiro Arcade Hub...", isItalic = true)
+            }
+            "orbit" -> {
+                withContext(Dispatchers.Main.immediate) { ctx.host.openOrbitGame() }
+                CommandOutcome.success("Launching Orbit Deflector (Best: ${ctx.prefs.orbitHighScore})...")
+            }
+            "flux" -> {
+                withContext(Dispatchers.Main.immediate) { ctx.host.openFluxGame() }
+                CommandOutcome.success("Launching Flux Circuit (Solved: ${ctx.prefs.fluxSolvedCount})...")
             }
             "snake" -> {
                 withContext(Dispatchers.Main.immediate) { ctx.host.openSnakeGame() }

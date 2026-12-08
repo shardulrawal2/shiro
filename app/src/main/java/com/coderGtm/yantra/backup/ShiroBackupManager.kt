@@ -211,28 +211,28 @@ object ShiroBackupManager {
     ): RestoreSummary {
         val p = payload.prefsSnapshot
         prefs.theme = p.theme
-        prefs.font = p.font
-        prefs.fontSize = p.fontSize
-        prefs.username = p.username
-        prefs.userNamePrefix = p.userNamePrefix
+        prefs.font = p.font.take(80)
+        prefs.fontSize = p.fontSize.coerceIn(10, 32)
+        prefs.username = p.username.trim().take(48).ifEmpty { YantraPrefs.DEFAULT_USERNAME }
+        prefs.userNamePrefix = p.userNamePrefix.take(32)
         prefs.fullScreen = p.fullScreen
         prefs.defaultWallpaper = p.defaultWallpaper
         prefs.useSystemWallpaper = p.useSystemWallpaper
         prefs.initCmdLog = p.initCmdLog
-        prefs.appSortMode = p.appSortMode
+        prefs.appSortMode = p.appSortMode.coerceIn(0, 1)
         prefs.hideKeyboardOnEnter = p.hideKeyboardOnEnter
         prefs.autoExecuteSecondary = p.autoExecuteSecondary
         prefs.showCwdInPrompt = p.showCwdInPrompt
         prefs.showArrowKeys = p.showArrowKeys
-        prefs.arrowKeysSize = p.arrowKeysSize
-        prefs.swipeLeftCmd = p.swipeLeftCmd
-        prefs.swipeRightCmd = p.swipeRightCmd
-        prefs.newsWebsite = p.newsWebsite
-        prefs.locale = p.locale
+        prefs.arrowKeysSize = p.arrowKeysSize.coerceIn(32, 72)
+        prefs.swipeLeftCmd = p.swipeLeftCmd.take(120)
+        prefs.swipeRightCmd = p.swipeRightCmd.take(120)
+        prefs.newsWebsite = sanitizeHttpUrl(p.newsWebsite) ?: YantraPrefs.DEFAULT_NEWS_WEBSITE
+        prefs.locale = p.locale.take(16)
         prefs.disableBlinkingCursor = p.disableBlinkingCursor
-        prefs.aiProvider = p.aiProvider
-        prefs.aiModel = p.aiModel
-        prefs.aiBaseUrl = p.aiBaseUrl
+        prefs.aiProvider = p.aiProvider.take(32)
+        prefs.aiModel = p.aiModel.take(80)
+        prefs.aiBaseUrl = sanitizeHttpUrl(p.aiBaseUrl).orEmpty()
         prefs.initScriptEnabled = p.initScriptEnabled
         prefs.onboardingCompleted = p.onboardingCompleted
         p.customThemeSlots?.takeIf { it.size == 8 }?.let { prefs.setCustomThemeSlots(it) }
@@ -261,9 +261,10 @@ object ShiroBackupManager {
         db.userScriptDao().clearAll()
         db.userScriptDao().insertAll(payload.userScripts.map { UserScriptEntity(it.scriptName, it.scriptType, it.sourceCode, it.createdAt, it.updatedAt) })
 
-        if (payload.searchEngines.isNotEmpty()) {
+        val safeEngines = payload.searchEngines.filter { sanitizeHttpUrl(it.urlTemplate.replace("%s", "q")) != null }
+        if (safeEngines.isNotEmpty()) {
             db.searchEngineDao().clearAll()
-            db.searchEngineDao().insertAll(payload.searchEngines.map { SearchEngineEntity(it.engineKey, it.urlTemplate, it.isDefault) })
+            db.searchEngineDao().insertAll(safeEngines.map { SearchEngineEntity(it.engineKey, it.urlTemplate, it.isDefault) })
         }
 
         payload.commandHistory.reversed().forEach { h ->
@@ -341,9 +342,22 @@ object ShiroBackupManager {
     }
 
     private fun deriveAesKey(password: String, salt: ByteArray): SecretKeySpec {
+        val chars = password.toCharArray()
         val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-        val spec = PBEKeySpec(password.toCharArray(), salt, PBKDF2_ITERATIONS, KEY_LENGTH_BITS)
-        val raw = factory.generateSecret(spec).encoded
-        return SecretKeySpec(raw, "AES")
+        val spec = PBEKeySpec(chars, salt, PBKDF2_ITERATIONS, KEY_LENGTH_BITS)
+        return try {
+            val raw = factory.generateSecret(spec).encoded
+            SecretKeySpec(raw, "AES")
+        } finally {
+            spec.clearPassword()
+            chars.fill('\u0000')
+        }
+    }
+
+    private fun sanitizeHttpUrl(rawUrl: String): String? {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) return null
+        val lower = trimmed.lowercase()
+        return if (lower.startsWith("https://") || lower.startsWith("http://")) trimmed else null
     }
 }

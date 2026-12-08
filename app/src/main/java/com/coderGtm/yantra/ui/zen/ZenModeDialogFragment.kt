@@ -7,7 +7,9 @@ import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -18,8 +20,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.LinearInterpolator
-import android.widget.SeekBar
 import android.widget.Toast
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,13 +36,17 @@ import java.util.Locale
 import kotlin.math.sin
 
 /**
- * Full-screen Zen Deep Focus Studio with FLAG_KEEP_SCREEN_ON, circular progress ring,
- * breathing pacer (Box 4-4-4-4 / Calm 4-7-8), procedural ambient soundscapes, real DND toggle
- * with filter restoration on exit, task intention banner, and session stats persistence.
+ * Minimalist, serene full-screen Zen Focus Sanctuary with FLAG_KEEP_SCREEN_ON, ultra-thin
+ * orbital timer arc, living radial breathing mist, subtle auto-dimming pill dock, soundscape
+ * chooser, and real Do Not Disturb filter preservation.
  */
 class ZenModeDialogFragment : DialogFragment() {
 
-    enum class BreathingPattern { OFF, BOX_4444, CALM_478 }
+    enum class BreathingPattern(val label: String) {
+        BOX_4444("Box 4-4-4-4"),
+        CALM_478("Calm 4-7-8"),
+        OFF("Gentle Pulse"),
+    }
 
     private var _binding: DialogZenModeBinding? = null
     private val binding get() = _binding!!
@@ -56,6 +62,7 @@ class ZenModeDialogFragment : DialogFragment() {
 
     private var dndEnabledByZen: Boolean = false
     private var savedInterruptionFilter: Int? = null
+    private var dockDimRunnable: Runnable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,12 +85,14 @@ class ZenModeDialogFragment : DialogFragment() {
         val app = requireActivity().application as YantraApplication
         val prefs = app.prefs
         val resolved = ThemeRegistry.resolveActivePalette(prefs)
-        binding.zenStudioTitle.setTextColor(resolved.promptAccent)
-        binding.zenRingView.setAccentColor(resolved.promptAccent)
+        val calmAccent = ColorUtils.blendARGB(Color.parseColor("#94A3B8"), resolved.promptAccent, 0.38f)
+        binding.zenRingView.setAccentColor(calmAccent)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.zenRootContainer) { root, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            root.setPadding(36 + bars.left, 28 + bars.top, 36 + bars.right, 28 + bars.bottom)
+            val hPad = (24f * resources.displayMetrics.density).toInt()
+            val vPad = (20f * resources.displayMetrics.density).toInt()
+            root.setPadding(hPad + bars.left, vPad + bars.top, hPad + bars.right, vPad + bars.bottom)
             insets
         }
 
@@ -94,112 +103,105 @@ class ZenModeDialogFragment : DialogFragment() {
         val taskLabel = arguments?.getString(ARG_TASK).orEmpty().trim()
         if (taskLabel.isNotEmpty()) {
             binding.zenIntentionBanner.visibility = View.VISIBLE
-            binding.zenIntentionBanner.text = "Focus: $taskLabel"
+            binding.zenIntentionBanner.text = taskLabel
         }
 
         zenAudio = ZenAudioEngine()
-        binding.zenVolumeSeek.progress = prefs.zenSoundVolume
 
-        fun refreshStats() {
+        fun refreshHudPills() {
             binding.zenStatsBadge.text =
                 "${prefs.zenSessionsCompleted} sessions \u2022 ${prefs.zenTotalMinutes}m"
+            binding.zenDurationBtn.text = "${selectedMinutes}m"
+            val soundMode = ZenAudioEngine.SoundMode.fromId(prefs.zenSoundMode)
+            binding.zenAtmosphereBtn.text = buildString {
+                append(
+                    when (soundMode) {
+                        ZenAudioEngine.SoundMode.OFF -> "Silent"
+                        ZenAudioEngine.SoundMode.RAIN -> "Rain"
+                        ZenAudioEngine.SoundMode.DRONE -> "Drone"
+                        ZenAudioEngine.SoundMode.CHIME -> "Chime"
+                    },
+                )
+                if (dndEnabledByZen) append(" • DND")
+            }
         }
 
-        fun updatePresetButtons() {
-            binding.zenPreset15.alpha = if (selectedMinutes == 15) 1f else 0.55f
-            binding.zenPreset25.alpha = if (selectedMinutes == 25) 1f else 0.55f
-            binding.zenPreset45.alpha = if (selectedMinutes == 45) 1f else 0.55f
-            binding.zenPreset60.alpha = if (selectedMinutes == 60) 1f else 0.55f
+        fun wakeDockAndScheduleDim() {
+            val dock = _binding?.zenBottomDock ?: return
+            dockDimRunnable?.let { dock.removeCallbacks(it) }
+            dock.animate().alpha(1f).setDuration(220L).start()
+            if (running && !prefs.disableBlinkingCursor) {
+                val r = Runnable {
+                    _binding?.zenBottomDock?.animate()?.alpha(0.36f)?.setDuration(750L)?.start()
+                }
+                dockDimRunnable = r
+                dock.postDelayed(r, 4_000L)
+            }
         }
 
-        fun updateSoundButtons() {
-            val active = ZenAudioEngine.SoundMode.fromId(prefs.zenSoundMode)
-            binding.zenSoundOffBtn.alpha = if (active == ZenAudioEngine.SoundMode.OFF) 1f else 0.50f
-            binding.zenSoundRainBtn.alpha = if (active == ZenAudioEngine.SoundMode.RAIN) 1f else 0.50f
-            binding.zenSoundDroneBtn.alpha = if (active == ZenAudioEngine.SoundMode.DRONE) 1f else 0.50f
-            binding.zenSoundChimeBtn.alpha = if (active == ZenAudioEngine.SoundMode.CHIME) 1f else 0.50f
-        }
-
-        fun updateBreathButtons() {
-            binding.zenBreathOffBtn.alpha = if (breathingPattern == BreathingPattern.OFF) 1f else 0.50f
-            binding.zenBreathBoxBtn.alpha = if (breathingPattern == BreathingPattern.BOX_4444) 1f else 0.50f
-            binding.zenBreath478Btn.alpha = if (breathingPattern == BreathingPattern.CALM_478) 1f else 0.50f
-            binding.zenRingView.setBreathingPattern(breathingPattern)
-        }
-
-        fun setDurationMinutes(mins: Int) {
-            selectedMinutes = mins
-            totalMillis = mins * 60_000L
-            remainingMillis = totalMillis
-            timer?.cancel()
-            startTimer()
-            updatePresetButtons()
+        binding.zenRootContainer.setOnClickListener { wakeDockAndScheduleDim() }
+        binding.zenRingView.setOnClickListener {
+            wakeDockAndScheduleDim()
+            if (running) pauseTimer() else startTimer()
         }
 
         binding.zenRingView.onBreathPhaseChanged = { label ->
             _binding?.zenBreathPromptText?.text = label
         }
 
-        binding.zenPreset15.setOnClickListener { setDurationMinutes(15) }
-        binding.zenPreset25.setOnClickListener { setDurationMinutes(25) }
-        binding.zenPreset45.setOnClickListener { setDurationMinutes(45) }
-        binding.zenPreset60.setOnClickListener { setDurationMinutes(60) }
-
         binding.zenPlayPauseBtn.setOnClickListener {
+            wakeDockAndScheduleDim()
             if (running) pauseTimer() else startTimer()
         }
-        binding.zenResetBtn.setOnClickListener {
-            timer?.cancel()
-            running = false
-            remainingMillis = totalMillis
-            binding.zenPlayPauseBtn.text = "Resume"
-            updateTimerRing()
+
+        binding.zenDurationBtn.setOnClickListener {
+            wakeDockAndScheduleDim()
+            val presets = listOf(15, 25, 45, 60)
+            val rows = presets.map { mins ->
+                DialogThemeStyler.ChooserRow(
+                    title = "$mins Minutes",
+                    badge = if (selectedMinutes == mins) "ACTIVE" else null,
+                )
+            } + DialogThemeStyler.ChooserRow(
+                title = "Reset Timer",
+                subtitle = "Restart current ${selectedMinutes}m session",
+            )
+            DialogThemeStyler.showActionChooserModal(
+                context = requireContext(),
+                title = "Session Duration",
+                rows = rows,
+                accentColor = calmAccent,
+                onSelected = { idx ->
+                    if (idx < presets.size) {
+                        selectedMinutes = presets[idx]
+                        totalMillis = selectedMinutes * 60_000L
+                        remainingMillis = totalMillis
+                        startTimer()
+                    } else {
+                        timer?.cancel()
+                        running = false
+                        remainingMillis = totalMillis
+                        binding.zenPlayPauseBtn.text = "Resume"
+                        updateTimerRing()
+                    }
+                    refreshHudPills()
+                    wakeDockAndScheduleDim()
+                },
+            )
         }
 
-        binding.zenDndBtn.setOnClickListener { toggleDnd() }
-
-        fun selectSound(mode: ZenAudioEngine.SoundMode) {
-            prefs.zenSoundMode = mode.id
-            updateSoundButtons()
-            zenAudio?.start(mode, prefs.zenSoundVolume / 100f)
-        }
-        binding.zenSoundOffBtn.setOnClickListener { selectSound(ZenAudioEngine.SoundMode.OFF) }
-        binding.zenSoundRainBtn.setOnClickListener { selectSound(ZenAudioEngine.SoundMode.RAIN) }
-        binding.zenSoundDroneBtn.setOnClickListener { selectSound(ZenAudioEngine.SoundMode.DRONE) }
-        binding.zenSoundChimeBtn.setOnClickListener { selectSound(ZenAudioEngine.SoundMode.CHIME) }
-
-        binding.zenVolumeSeek.setOnSeekBarChangeListener(
-            object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                    prefs.zenSoundVolume = progress
-                    zenAudio?.volume = progress / 100f
-                }
-
-                override fun onStartTrackingTouch(sb: SeekBar?) = Unit
-                override fun onStopTrackingTouch(sb: SeekBar?) = Unit
-            },
-        )
-
-        binding.zenBreathOffBtn.setOnClickListener {
-            breathingPattern = BreathingPattern.OFF
-            updateBreathButtons()
-        }
-        binding.zenBreathBoxBtn.setOnClickListener {
-            breathingPattern = BreathingPattern.BOX_4444
-            updateBreathButtons()
-        }
-        binding.zenBreath478Btn.setOnClickListener {
-            breathingPattern = BreathingPattern.CALM_478
-            updateBreathButtons()
+        binding.zenAtmosphereBtn.setOnClickListener {
+            wakeDockAndScheduleDim()
+            openAtmosphereModal(prefs, calmAccent) { refreshHudPills() }
         }
 
         binding.zenExitBtn.setOnClickListener { dismiss() }
 
-        refreshStats()
-        updatePresetButtons()
-        updateSoundButtons()
-        updateBreathButtons()
+        refreshHudPills()
+        binding.zenRingView.setBreathingPattern(breathingPattern)
         startTimer()
+        wakeDockAndScheduleDim()
+
         if (!prefs.disableBlinkingCursor) {
             binding.zenRingView.startHaloLoop()
         }
@@ -207,6 +209,73 @@ class ZenModeDialogFragment : DialogFragment() {
         if (savedSound != ZenAudioEngine.SoundMode.OFF) {
             zenAudio?.start(savedSound, prefs.zenSoundVolume / 100f)
         }
+    }
+
+    private fun openAtmosphereModal(
+        prefs: com.coderGtm.yantra.prefs.YantraPrefs,
+        calmAccent: Int,
+        onUpdated: () -> Unit,
+    ) {
+        val currentSound = ZenAudioEngine.SoundMode.fromId(prefs.zenSoundMode)
+        val rows = listOf(
+            DialogThemeStyler.ChooserRow("Sound: Silent", badge = if (currentSound == ZenAudioEngine.SoundMode.OFF) "ON" else null),
+            DialogThemeStyler.ChooserRow("Sound: Gentle Rain", badge = if (currentSound == ZenAudioEngine.SoundMode.RAIN) "ON" else null),
+            DialogThemeStyler.ChooserRow("Sound: Deep Drone", badge = if (currentSound == ZenAudioEngine.SoundMode.DRONE) "ON" else null),
+            DialogThemeStyler.ChooserRow("Sound: Soft Chime", badge = if (currentSound == ZenAudioEngine.SoundMode.CHIME) "ON" else null),
+            DialogThemeStyler.ChooserRow(
+                "Breath Cadence",
+                subtitle = "Current: ${breathingPattern.label} (tap to cycle)",
+            ),
+            DialogThemeStyler.ChooserRow(
+                "Volume Level",
+                subtitle = "Current: ${prefs.zenSoundVolume}% (cycles 25 / 50 / 75 / 100%)",
+            ),
+            DialogThemeStyler.ChooserRow(
+                "Do Not Disturb",
+                subtitle = if (dndEnabledByZen) "Currently silencing notifications" else "Mute distractions during focus",
+                badge = if (dndEnabledByZen) "ON" else "OFF",
+            ),
+        )
+        DialogThemeStyler.showActionChooserModal(
+            context = requireContext(),
+            title = "Atmosphere & Stillness",
+            rows = rows,
+            accentColor = calmAccent,
+            onSelected = { idx ->
+                when (idx) {
+                    in 0..3 -> {
+                        val mode = when (idx) {
+                            1 -> ZenAudioEngine.SoundMode.RAIN
+                            2 -> ZenAudioEngine.SoundMode.DRONE
+                            3 -> ZenAudioEngine.SoundMode.CHIME
+                            else -> ZenAudioEngine.SoundMode.OFF
+                        }
+                        prefs.zenSoundMode = mode.id
+                        zenAudio?.start(mode, prefs.zenSoundVolume / 100f)
+                    }
+                    4 -> {
+                        breathingPattern = when (breathingPattern) {
+                            BreathingPattern.BOX_4444 -> BreathingPattern.CALM_478
+                            BreathingPattern.CALM_478 -> BreathingPattern.OFF
+                            BreathingPattern.OFF -> BreathingPattern.BOX_4444
+                        }
+                        binding.zenRingView.setBreathingPattern(breathingPattern)
+                    }
+                    5 -> {
+                        val nextVol = when {
+                            prefs.zenSoundVolume < 35 -> 50
+                            prefs.zenSoundVolume < 65 -> 75
+                            prefs.zenSoundVolume < 90 -> 100
+                            else -> 25
+                        }
+                        prefs.zenSoundVolume = nextVol
+                        zenAudio?.volume = nextVol / 100f
+                    }
+                    6 -> toggleDnd()
+                }
+                onUpdated()
+            },
+        )
     }
 
     private fun startTimer() {
@@ -223,15 +292,16 @@ class ZenModeDialogFragment : DialogFragment() {
                 remainingMillis = 0L
                 running = false
                 if (_binding == null) return
-                binding.zenPlayPauseBtn.text = "Done"
+                binding.zenPlayPauseBtn.text = "Begin Again"
+                binding.zenBottomDock.animate().alpha(1f).setDuration(300L).start()
                 updateTimerRing()
                 val prefs = (requireActivity().application as YantraApplication).prefs
                 prefs.recordZenSession(selectedMinutes)
                 binding.zenStatsBadge.text =
                     "${prefs.zenSessionsCompleted} sessions \u2022 ${prefs.zenTotalMinutes}m"
                 ShiroSoundEngine.playShiroHappyChime(false)
-                ShiroSoundEngine.triggerHaptic(requireContext(), 80L, 180)
-                binding.zenBreathPromptText.text = "Session complete! Mind refreshed."
+                ShiroSoundEngine.triggerHaptic(requireContext(), 70L, 160)
+                binding.zenBreathPromptText.text = "Stillness complete."
             }
         }.start()
     }
@@ -240,6 +310,7 @@ class ZenModeDialogFragment : DialogFragment() {
         timer?.cancel()
         running = false
         binding.zenPlayPauseBtn.text = "Resume"
+        _binding?.zenBottomDock?.animate()?.alpha(1f)?.setDuration(220L)?.start()
     }
 
     private fun updateTimerRing() {
@@ -266,12 +337,10 @@ class ZenModeDialogFragment : DialogFragment() {
                 savedInterruptionFilter = nm.currentInterruptionFilter
                 nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
                 dndEnabledByZen = true
-                binding.zenDndBtn.text = "DND: ON"
             } else {
                 val restore = savedInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
                 nm.setInterruptionFilter(restore)
                 dndEnabledByZen = false
-                binding.zenDndBtn.text = "DND: OFF"
             }
         }
     }
@@ -294,7 +363,20 @@ class ZenModeDialogFragment : DialogFragment() {
         super.onPause()
     }
 
+    override fun onResume() {
+        super.onResume()
+        val app = activity?.application as? YantraApplication ?: return
+        if (!app.prefs.disableBlinkingCursor) {
+            _binding?.zenRingView?.startHaloLoop()
+        }
+        val mode = ZenAudioEngine.SoundMode.fromId(app.prefs.zenSoundMode)
+        if (mode != ZenAudioEngine.SoundMode.OFF) {
+            zenAudio?.start(mode, app.prefs.zenSoundVolume / 100f)
+        }
+    }
+
     override fun onDestroyView() {
+        dockDimRunnable?.let { _binding?.zenBottomDock?.removeCallbacks(it) }
         timer?.cancel()
         _binding?.zenRingView?.stopHaloLoop()
         zenAudio?.stop()
@@ -331,36 +413,38 @@ class ZenTimerHaloView @JvmOverloads constructor(
     private var elapsedBreathSec: Float = 0f
     private var lastBreathLabel: String = ""
 
-    private var accentColor: Int = Color.parseColor("#4FC3F7")
+    private var accentColor: Int = Color.parseColor("#94A3B8")
     private var haloAnimator: ValueAnimator? = null
     private var lastFrameMs: Long = 0L
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 10f
-        color = Color.parseColor("#182530")
+        strokeWidth = 3.5f
+        color = Color.parseColor("#161D29")
     }
     private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 10f
+        strokeWidth = 4.5f
         strokeCap = Paint.Cap.ROUND
         color = accentColor
     }
-    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val mistPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#224FC3F7")
     }
     private val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = Color.parseColor("#F1F5F9")
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(DialogThemeStyler.monoFont(context), Typeface.BOLD)
+        typeface = DialogThemeStyler.monoFont(context)
         fontFeatureSettings = "tnum"
+        letterSpacing = -0.02f
     }
     private val workRect = RectF()
+    private var lastShaderRadius: Float = -1f
 
     fun setAccentColor(color: Int) {
         accentColor = color
         arcPaint.color = color
+        lastShaderRadius = -1f
         invalidate()
     }
 
@@ -374,7 +458,7 @@ class ZenTimerHaloView @JvmOverloads constructor(
         pattern = newPattern
         elapsedBreathSec = 0f
         if (newPattern == ZenModeDialogFragment.BreathingPattern.OFF) {
-            onBreathPhaseChanged?.invoke("Timer active")
+            onBreathPhaseChanged?.invoke("Stillness")
         }
         invalidate()
     }
@@ -405,24 +489,24 @@ class ZenTimerHaloView @JvmOverloads constructor(
     private fun currentBreathScaleAndLabel(): Pair<Float, String> {
         return when (pattern) {
             ZenModeDialogFragment.BreathingPattern.OFF -> {
-                val subtle = 0.65f + 0.04f * sin(elapsedBreathSec * 1.2f)
-                subtle to "Timer active"
+                val subtle = 0.62f + 0.04f * sin(elapsedBreathSec * 1.1f)
+                subtle to "Stillness"
             }
             ZenModeDialogFragment.BreathingPattern.BOX_4444 -> {
                 val c = elapsedBreathSec % 16f
                 when {
-                    c < 4f -> (0.52f + 0.34f * (c / 4f)) to "Inhale (${4 - c.toInt()}s)"
-                    c < 8f -> 0.86f to "Hold (${4 - (c - 4f).toInt()}s)"
-                    c < 12f -> (0.86f - 0.34f * ((c - 8f) / 4f)) to "Exhale (${4 - (c - 8f).toInt()}s)"
-                    else -> 0.52f to "Rest (${4 - (c - 12f).toInt()}s)"
+                    c < 4f -> (0.48f + 0.42f * (c / 4f)) to "Inhale · ${4 - c.toInt()}"
+                    c < 8f -> 0.90f to "Hold · ${4 - (c - 4f).toInt()}"
+                    c < 12f -> (0.90f - 0.42f * ((c - 8f) / 4f)) to "Exhale · ${4 - (c - 8f).toInt()}"
+                    else -> 0.48f to "Rest · ${4 - (c - 12f).toInt()}"
                 }
             }
             ZenModeDialogFragment.BreathingPattern.CALM_478 -> {
                 val c = elapsedBreathSec % 19f
                 when {
-                    c < 4f -> (0.50f + 0.38f * (c / 4f)) to "Inhale (${4 - c.toInt()}s)"
-                    c < 11f -> 0.88f to "Hold (${7 - (c - 4f).toInt()}s)"
-                    else -> (0.88f - 0.38f * ((c - 11f) / 8f)) to "Exhale (${8 - (c - 11f).toInt()}s)"
+                    c < 4f -> (0.46f + 0.44f * (c / 4f)) to "Inhale · ${4 - c.toInt()}"
+                    c < 11f -> 0.90f to "Hold · ${7 - (c - 4f).toInt()}"
+                    else -> (0.90f - 0.44f * ((c - 11f) / 8f)) to "Exhale · ${8 - (c - 11f).toInt()}"
                 }
             }
         }
@@ -435,7 +519,7 @@ class ZenTimerHaloView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         val cx = w * 0.5f
         val cy = h * 0.5f
-        val r = minOf(w, h) * 0.42f
+        val ringR = minOf(w, h) * 0.43f
 
         val (haloFrac, label) = currentBreathScaleAndLabel()
         if (label != lastBreathLabel) {
@@ -443,14 +527,30 @@ class ZenTimerHaloView @JvmOverloads constructor(
             onBreathPhaseChanged?.invoke(label)
         }
 
-        haloPaint.color = Color.argb(46, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
-        canvas.drawCircle(cx, cy, r * haloFrac, haloPaint)
+        // Soft diffused breathing aura with zero hard edges
+        val mistR = (ringR * haloFrac).coerceAtLeast(12f)
+        if (kotlin.math.abs(mistR - lastShaderRadius) > 0.5f) {
+            lastShaderRadius = mistR
+            val innerCol = Color.argb(48, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+            val midCol = Color.argb(18, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+            mistPaint.shader = RadialGradient(
+                cx,
+                cy,
+                mistR,
+                intArrayOf(innerCol, midCol, Color.TRANSPARENT),
+                floatArrayOf(0f, 0.58f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawCircle(cx, cy, mistR, mistPaint)
 
-        workRect.set(cx - r, cy - r, cx + r, cy + r)
+        // Hair-thin geometric track & active arc
+        workRect.set(cx - ringR, cy - ringR, cx + ringR, cy + ringR)
         canvas.drawOval(workRect, trackPaint)
         canvas.drawArc(workRect, -90f, 360f * progress, false, arcPaint)
 
-        timePaint.textSize = r * 0.46f
+        // Clean ultra-legible tabular clock centered in calm space
+        timePaint.textSize = ringR * 0.44f
         val fm = timePaint.fontMetrics
         val baseline = cy - (fm.ascent + fm.descent) * 0.5f
         canvas.drawText(timeText, cx, baseline, timePaint)

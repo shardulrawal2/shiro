@@ -135,12 +135,20 @@ class CommandDispatcher(
             }
         }
 
-        historyRepository.recordCommand(trimmed, exitStatus = outcome.exitCode, executedAtMs = now)
+        if (!secretHandlers.containsKey(ast.primaryToken) && !isSensitiveHistoryCommand(ast.primaryToken)) {
+            historyRepository.recordCommand(trimmed, exitStatus = outcome.exitCode, executedAtMs = now)
+        }
         return outcome
     }
 
+    private fun isSensitiveHistoryCommand(primaryToken: String): Boolean =
+        primaryToken in SENSITIVE_HISTORY_BLACKLIST
+
     companion object {
         const val DEDUPE_WINDOW_MS = 150L
+        private val SENSITIVE_HISTORY_BLACKLIST = setOf(
+            "gupt", "pwgen", "hash", "secscan", "duress", "scrub", "shield", "::?~",
+        )
     }
 }
 

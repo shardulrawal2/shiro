@@ -48,8 +48,14 @@ class SandboxedLuaRunnerTest {
             assert(debug == nil)
             assert(dofile == nil)
             assert(loadfile == nil)
+            assert(require == nil)
+            assert(load == nil)
+            assert(loadstring == nil)
+            assert(collectgarbage == nil)
             shiro.print("hello from shiro")
             yantra.exec("echo nested_ok")
+            yantra.exec("call +1555123456")
+            yantra.exec("duress")
         """.trimIndent()
 
         val outcome = SandboxedLuaRunner.execute(source, "sandbox_check") { cmd ->

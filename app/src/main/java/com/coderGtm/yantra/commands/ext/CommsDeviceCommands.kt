@@ -29,19 +29,24 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.coderGtm.yantra.R
 import com.coderGtm.yantra.commands.CommandContext
 import com.coderGtm.yantra.commands.CommandHandler
 import com.coderGtm.yantra.commands.CommandOutcome
 import com.coderGtm.yantra.commands.CommandOutputLine
 import com.coderGtm.yantra.commands.ParsedCommandAST
+import com.coderGtm.yantra.commands.core.AppLockGate
 import com.coderGtm.yantra.commands.core.AppQueryResolution
 import com.coderGtm.yantra.commands.core.LaunchCommand
 import com.coderGtm.yantra.network.HttpClientProvider
 import com.coderGtm.yantra.search.FuzzyMatcher
 import com.coderGtm.yantra.terminal.ConsoleOutputMode
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
@@ -53,10 +58,11 @@ import java.util.concurrent.TimeUnit
 
 class CallCommand(
     private val contactsRepository: ContactsRepository,
+    private val authVerifier: suspend (CommandContext, String) -> Boolean = ::defaultBiometricCallVerifier,
 ) : CommandHandler {
     override val name = "call"
     override val category = "Comms"
-    override val summary = "Place a phone call safely (disambiguates multi-matches)"
+    override val summary = "Place a fingerprint-verified phone call safely"
     override val usage = "call <contact|number>"
 
     override suspend fun execute(ctx: CommandContext, ast: ParsedCommandAST): CommandOutcome {
@@ -64,6 +70,9 @@ class CallCommand(
         if (query.isEmpty()) return CommandOutcome.error("Usage: $usage")
 
         if (ContactsRepository.isDirectPhoneNumber(query)) {
+            if (!authVerifier(ctx, query)) {
+                return CommandOutcome.error("Fingerprint verification required — call to $query blocked.")
+            }
             return placeCallToNumber(ctx.context, query, displayLabel = query)
         }
 
@@ -78,12 +87,17 @@ class CallCommand(
             is ContactResolution.NotFound ->
                 CommandOutcome.error("No contact matching '$query'.")
 
-            is ContactResolution.Unique ->
+            is ContactResolution.Unique -> {
+                val label = "${resolution.choice.displayName} (${resolution.choice.phoneNumber})"
+                if (!authVerifier(ctx, label)) {
+                    return CommandOutcome.error("Fingerprint verification required — call to $label blocked.")
+                }
                 placeCallToNumber(
                     ctx.context,
                     resolution.choice.phoneNumber,
-                    "${resolution.choice.displayName} (${resolution.choice.phoneNumber})",
+                    label,
                 )
+            }
 
             is ContactResolution.Ambiguous -> {
                 val lines = mutableListOf(
@@ -105,13 +119,22 @@ class CallCommand(
                         actionName = "call",
                         matches = resolution.choices,
                         onSelected = { chosen ->
-                            val outcome = placeCallToNumber(
-                                ctx.context,
-                                chosen.phoneNumber,
-                                "${chosen.displayName} (${chosen.phoneNumber})",
-                            )
-                            outcome.lines.forEach {
-                                ctx.host.appendLine(it.text, it.mode, it.isItalic, it.isMarkdown)
+                            val label = "${chosen.displayName} (${chosen.phoneNumber})"
+                            val activity = ctx.activityProvider()
+                            val scope = (activity as? LifecycleOwner)?.lifecycleScope
+                                ?: CoroutineScope(Dispatchers.Main.immediate)
+                            scope.launch {
+                                if (!authVerifier(ctx, label)) {
+                                    ctx.host.appendLine(
+                                        "Fingerprint verification required — call to $label blocked.",
+                                        ConsoleOutputMode.ERROR,
+                                    )
+                                    return@launch
+                                }
+                                val outcome = placeCallToNumber(ctx.context, chosen.phoneNumber, label)
+                                outcome.lines.forEach {
+                                    ctx.host.appendLine(it.text, it.mode, it.isItalic, it.isMarkdown)
+                                }
                             }
                         },
                         onCancelled = {
@@ -125,6 +148,27 @@ class CallCommand(
     }
 
     companion object {
+        suspend fun defaultBiometricCallVerifier(ctx: CommandContext, targetLabel: String): Boolean {
+            if (!ctx.prefs.requireBiometricForCalls) return true
+            val activity = ctx.activityProvider()
+            if (activity == null) {
+                return !ctx.prefs.privacyShieldEnabled
+            }
+            val deferred = CompletableDeferred<Boolean>()
+            withContext(Dispatchers.Main.immediate) {
+                AppLockGate.requestActionVerification(
+                    activity = activity,
+                    prefs = ctx.prefs,
+                    title = "Verify Fingerprint to Call",
+                    subtitle = "Authenticate before calling $targetLabel",
+                    allowUnsecuredIfUnconfigured = false,
+                    onAuthorized = { deferred.complete(true) },
+                    onDenied = { deferred.complete(false) },
+                )
+            }
+            return deferred.await()
+        }
+
         fun buildCallIntent(context: Context, phoneNumber: String): Pair<Intent, Boolean> {
             val hasCallPerm = ContextCompat.checkSelfPermission(
                 context,
@@ -841,6 +885,24 @@ class UninstallCommand : CommandHandler {
         }
 
         val intent = buildUninstallIntent(app.packageName)
+        val activity = ctx.activityProvider()
+        if (ctx.prefs.privacyShieldEnabled && activity != null) {
+            val authorized = CompletableDeferred<Boolean>()
+            withContext(Dispatchers.Main.immediate) {
+                AppLockGate.requestActionVerification(
+                    activity = activity,
+                    prefs = ctx.prefs,
+                    title = "Confirm App Uninstall",
+                    subtitle = "Privacy Shield: verify identity before removing ${app.appLabel}",
+                    allowUnsecuredIfUnconfigured = false,
+                    onAuthorized = { authorized.complete(true) },
+                    onDenied = { authorized.complete(false) },
+                )
+            }
+            if (!authorized.await()) {
+                return CommandOutcome.error("Verification canceled — uninstall blocked.")
+            }
+        }
         return try {
             ctx.context.startActivity(intent)
             CommandOutcome.warning("Requesting uninstall for ${app.appLabel} (${app.packageName})...")

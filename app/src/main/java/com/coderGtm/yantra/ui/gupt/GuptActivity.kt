@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
@@ -31,6 +32,7 @@ class GuptActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         binding = ActivityGuptBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets()
@@ -42,10 +44,17 @@ class GuptActivity : AppCompatActivity() {
         binding.guptWebView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = false
+            setGeolocationEnabled(false)
             @Suppress("DEPRECATION")
             databaseEnabled = false
             @Suppress("DEPRECATION")
             saveFormData = false
+            @Suppress("DEPRECATION")
+            savePassword = false
+            @Suppress("DEPRECATION")
+            allowFileAccessFromFileURLs = false
+            @Suppress("DEPRECATION")
+            allowUniversalAccessFromFileURLs = false
             cacheMode = WebSettings.LOAD_NO_CACHE
             allowFileAccess = false
             allowContentAccess = false
@@ -132,6 +141,14 @@ class GuptActivity : AppCompatActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(binding.guptRoot)
+    }
+
+    override fun onStop() {
+        val prefs = (application as? com.coderGtm.yantra.YantraApplication)?.prefs
+        if (prefs?.privacyShieldEnabled == true && !isChangingConfigurations) {
+            wipeBrowserSession()
+        }
+        super.onStop()
     }
 
     override fun onDestroy() {

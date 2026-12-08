@@ -6,6 +6,7 @@ import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.test.core.app.ApplicationProvider
 import com.coderGtm.yantra.MainActivity
 import com.coderGtm.yantra.YantraApplication
@@ -232,5 +233,74 @@ class MainActivityTerminalTest {
         activity.binding.cmdInput.clearFocus()
         activity.focusInputAndShowKeyboard()
         assertTrue(activity.binding.cmdInput.isFocused)
+    }
+
+    @Test
+    fun `typing new query scrolls suggestions bar back to leftmost top match`() {
+        val app = ApplicationProvider.getApplicationContext<Context>() as YantraApplication
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val rv = activity.binding.suggestionsRecyclerView
+        val lm = rv.layoutManager as LinearLayoutManager
+        repeat(40) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if ((rv.adapter?.itemCount ?: 0) >= 8) return@repeat
+            Thread.sleep(25L)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        app.appRepository.setAppsForTest(
+            listOf(
+                "Alpha", "Beta", "Gamma", "Spotify", "Chrome", "Camera", "Notes", "Calendar",
+            ).mapIndexed { idx, name ->
+                AppBlock(
+                    id = idx.toLong() + 1,
+                    packageName = "com.example.${name.lowercase()}",
+                    activityName = "Main",
+                    appLabel = name,
+                    normalizedLabel = AppBlock.normalizeLabel(name),
+                    categoryLabel = "Tools",
+                    profileSerial = 0L,
+                    isWorkProfile = false,
+                    isPrivateSpace = false,
+                    isPinnedShortcut = false,
+                    shortcutId = "",
+                    launchCount = 0,
+                    lastLaunchedAt = 0L,
+                    isHidden = false,
+                )
+            },
+            AppRepository.SORT_ALPHABETICAL,
+        )
+        repeat(15) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(15L)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val wSpec = android.view.View.MeasureSpec.makeMeasureSpec(320, android.view.View.MeasureSpec.EXACTLY)
+        val hSpec = android.view.View.MeasureSpec.makeMeasureSpec(120, android.view.View.MeasureSpec.EXACTLY)
+        rv.measure(wSpec, hSpec)
+        rv.layout(0, 0, 320, 120)
+        lm.scrollToPositionWithOffset(6, 0)
+        rv.measure(wSpec, hSpec)
+        rv.layout(0, 0, 320, 120)
+        org.junit.Assert.assertTrue(
+            "Expected scrolled offset > 0 before typing (count=${rv.adapter?.itemCount}, first=${lm.findFirstVisibleItemPosition()})",
+            lm.findFirstVisibleItemPosition() > 0,
+        )
+
+        activity.binding.cmdInput.setText("launch spo")
+        shadowOf(Looper.getMainLooper()).idleFor(80L, java.util.concurrent.TimeUnit.MILLISECONDS)
+        repeat(40) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if ((rv.adapter?.itemCount ?: 0) == 1) return@repeat
+            Thread.sleep(25L)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        rv.measure(wSpec, hSpec)
+        rv.layout(0, 0, 320, 120)
+
+        assertEquals(1, rv.adapter?.itemCount)
+        assertEquals(0, lm.findFirstVisibleItemPosition())
     }
 }

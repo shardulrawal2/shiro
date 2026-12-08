@@ -204,6 +204,34 @@ class YantraPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_SHOW_SHIRO_CORNER, DEFAULT_SHOW_SHIRO_CORNER)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_SHIRO_CORNER, value).apply()
 
+    var requireBiometricForCalls: Boolean
+        get() = prefs.getBoolean(KEY_BIOMETRIC_CALLS, true)
+        set(value) = prefs.edit().putBoolean(KEY_BIOMETRIC_CALLS, value).apply()
+
+    var privacyShieldEnabled: Boolean
+        get() = prefs.getBoolean(KEY_PRIVACY_SHIELD, false)
+        set(value) = prefs.edit().putBoolean(KEY_PRIVACY_SHIELD, value).apply()
+
+    var appLockFailedAttempts: Int
+        get() = prefs.getInt(KEY_APPLOCK_FAILS, 0)
+        set(value) = prefs.edit().putInt(KEY_APPLOCK_FAILS, value.coerceAtLeast(0)).apply()
+
+    var appLockLockoutUntilMs: Long
+        get() = prefs.getLong(KEY_APPLOCK_LOCKOUT_UNTIL, 0L)
+        set(value) = prefs.edit().putLong(KEY_APPLOCK_LOCKOUT_UNTIL, value.coerceAtLeast(0L)).apply()
+
+    var orbitHighScore: Int
+        get() = prefs.getInt(KEY_ORBIT_HIGH_SCORE, 0)
+        set(value) = prefs.edit().putInt(KEY_ORBIT_HIGH_SCORE, value.coerceAtLeast(0)).apply()
+
+    var fluxSolvedCount: Int
+        get() = prefs.getInt(KEY_FLUX_SOLVED_COUNT, 0)
+        set(value) = prefs.edit().putInt(KEY_FLUX_SOLVED_COUNT, value.coerceAtLeast(0)).apply()
+
+    var fluxBestStreak: Int
+        get() = prefs.getInt(KEY_FLUX_BEST_STREAK, 0)
+        set(value) = prefs.edit().putInt(KEY_FLUX_BEST_STREAK, value.coerceAtLeast(0)).apply()
+
     var isKonamiActive: Boolean
         get() = prefs.getBoolean(KEY_KONAMI_ACTIVE, false)
         set(value) = prefs.edit().putBoolean(KEY_KONAMI_ACTIVE, value).apply()
@@ -355,6 +383,13 @@ class YantraPrefs(context: Context) {
         const val KEY_ZEN_TOTAL_MINUTES = "zenTotalMinutes"
         const val KEY_ZEN_SESSIONS_COMPLETED = "zenSessionsCompleted"
         const val KEY_SHOW_SHIRO_CORNER = "showShiroCorner"
+        const val KEY_BIOMETRIC_CALLS = "requireBiometricForCalls"
+        const val KEY_PRIVACY_SHIELD = "privacyShieldEnabled"
+        const val KEY_APPLOCK_FAILS = "appLockFailedAttempts"
+        const val KEY_APPLOCK_LOCKOUT_UNTIL = "appLockLockoutUntilMs"
+        const val KEY_ORBIT_HIGH_SCORE = "orbitHighScore"
+        const val KEY_FLUX_SOLVED_COUNT = "fluxSolvedCount"
+        const val KEY_FLUX_BEST_STREAK = "fluxBestStreak"
         const val KEY_KONAMI_ACTIVE = "isKonamiActive"
         const val KEY_PRE_KONAMI_THEME = "preKonamiThemeId"
         const val KEY_PRE_KONAMI_PREFIX = "preKonamiPrefix"
